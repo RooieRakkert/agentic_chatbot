@@ -1,0 +1,12 @@
+# Architecture Decision Records
+
+One file per decision: context, decision, consequences. Numbers follow the blueprint
+(ADR-001…010) plus the plan's additions (ADR-011+). Write an ADR in the phase that makes the
+decision; supersede rather than rewrite an accepted ADR.
+
+| ADR | Title | Status |
+|---|---|---|
+| [001](001-modular-monolith.md) | Modular monolith | Accepted |
+| [002](002-postgres-pgvector.md) | PostgreSQL + pgvector as the single store | Accepted |
+| [010](010-compose-boundary.md) | Docker Compose and its limits | Accepted |
+| [011](011-domain-packs.md) | Domain packs and a domain-agnostic core | Accepted |

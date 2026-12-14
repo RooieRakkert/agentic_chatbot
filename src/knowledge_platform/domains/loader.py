@@ -1,0 +1,58 @@
+"""Load and validate domain packs (`domains/<id>/domain.yaml`)."""
+
+from pathlib import Path
+
+import yaml
+from pydantic import ValidationError
+
+from knowledge_platform.contracts import DomainConfig
+
+DOMAIN_FILE = "domain.yaml"
+
+
+class DomainPackError(Exception):
+    """A domain pack is missing or invalid. The message is meant for humans."""
+
+
+def discover_domain_dirs(root: Path) -> list[Path]:
+    """All folders under `root` that contain a domain.yaml, sorted by name."""
+    return sorted(path.parent for path in root.glob(f"*/{DOMAIN_FILE}"))
+
+
+def load_domain(domain_dir: Path) -> DomainConfig:
+    """Parse and validate one domain pack. Raises DomainPackError with readable details."""
+    config_path = domain_dir / DOMAIN_FILE
+    try:
+        raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise DomainPackError(f"{config_path}: file not found") from None
+    except yaml.YAMLError as exc:
+        raise DomainPackError(f"{config_path}: invalid YAML\n  {exc}") from None
+
+    if not isinstance(raw, dict):
+        raise DomainPackError(f"{config_path}: expected a mapping at the top level")
+
+    try:
+        config = DomainConfig.model_validate(raw)
+    except ValidationError as exc:
+        raise DomainPackError(f"{config_path}:\n{_format_errors(exc)}") from None
+
+    if config.id != domain_dir.name:
+        raise DomainPackError(
+            f"{config_path}: id '{config.id}' must match the folder name '{domain_dir.name}'"
+        )
+    for source in config.sources:
+        if source.path is not None and not (domain_dir / source.path).is_file():
+            raise DomainPackError(
+                f"{config_path}: source '{source.id}' points to missing file '{source.path}'"
+            )
+    return config
+
+
+def _format_errors(exc: ValidationError) -> str:
+    """One line per problem, e.g. `  - sources.0.valid_from: Input should be a valid date`."""
+    lines = []
+    for error in exc.errors():
+        location = ".".join(str(part) for part in error["loc"]) or "(root)"
+        lines.append(f"  - {location}: {error['msg']}")
+    return "\n".join(lines)

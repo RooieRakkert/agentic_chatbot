@@ -1,0 +1,43 @@
+# Synthetic test domain (PLAN rule R5). Deliberately different from the real domain:
+# English, two hierarchy levels with other names, plain-text source shipped in the pack.
+# If a pipeline only works for the real domain, the fixture tests will catch it.
+
+id: _fixture
+name: Community Garden Handbook (test fixture)
+language: en
+description: Tiny synthetic handbook used only by the automated tests.
+
+scope:
+  - Rules of the (fictional) Greenfield Community Garden
+out_of_scope:
+  - Any real organisation or real rules
+
+disclaimer: This is synthetic test data.
+
+sources:
+  - id: handbook_2024
+    document: handbook
+    title: Greenfield Community Garden Handbook 2024
+    url: https://example.org/greenfield/handbook-2024.txt
+    path: documents/handbook_2024.txt
+    version_label: "2024"
+    valid_from: 2024-01-01
+    valid_until: 2024-12-31
+  - id: handbook_2025
+    document: handbook
+    title: Greenfield Community Garden Handbook 2025
+    url: https://example.org/greenfield/handbook-2025.txt
+    path: documents/handbook_2025.txt
+    version_label: "2025"
+    valid_from: 2025-01-01
+
+hierarchy:
+  - name: part
+    display_name: Part
+    heading_pattern: '^PART\s+(?P<label>[IVX]+)\s*[-:]\s*(?P<title>.*)$'
+  - name: rule
+    display_name: Rule
+    heading_pattern: '^Rule\s+(?P<label>[A-Z]\d+)\.\s*(?P<title>.*)$'
+
+parser: text
+enabled_tools: []

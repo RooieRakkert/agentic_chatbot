@@ -1,0 +1,57 @@
+# Domain pack: CAO Ziekenhuizen (Dutch hospital collective labour agreement).
+# Schema: knowledge_platform.contracts.DomainConfig. Validate with `kp domains validate`.
+
+id: cao_ziekenhuizen
+name: CAO Ziekenhuizen
+language: nl
+description: >
+  Vragen over de arbeidsvoorwaarden in de CAO Ziekenhuizen 2025-2027, voor medewerkers
+  en HR-professionals van algemene ziekenhuizen die onder deze cao vallen.
+
+scope:
+  - Bepalingen uit de CAO Ziekenhuizen 2025-2027 (tekst, artikelen, leden en tabellen)
+  - Toepasselijke versie bepalen op basis van de datum van de vraag
+  - Uitleg in begrijpelijk Nederlands met bronverwijzing naar artikel en lid
+
+out_of_scope:
+  - CAO UMC (universitair medische centra)
+  - Arbeidsvoorwaarden Medisch Specialisten (AMS)
+  - CAO VVT, CAO Gehandicaptenzorg en andere zorg-cao's
+  - Individuele arbeidscontracten, personeelsdossiers en salarisadministratie
+  - Interne HR-regelingen van individuele ziekenhuizen
+  - Individueel juridisch advies of een bindende vaststelling van rechten
+
+disclaimer: >
+  Dit antwoord is gebaseerd op de geïndexeerde versie van de CAO Ziekenhuizen en is geen
+  juridisch advies over jouw persoonlijke situatie. Wat voor jou geldt kan afhangen van je
+  werkgever, functie, arbeidsovereenkomst en eventuele aanvullende afspraken. Neem bij twijfel
+  contact op met je HR-afdeling.
+
+sources:
+  - id: cao_2025_2027
+    document: cao_ziekenhuizen
+    title: CAO Ziekenhuizen 2025-2027
+    # Canonical NVZ page. The exact PDF URL + checksum are pinned by the curator in Phase 1.
+    url: https://cao-ziekenhuizen.nl/downloads
+    version_label: "2025-2027"
+    valid_from: 2025-02-01
+    valid_until: 2027-01-31
+    licence_note: >
+      Publicly available from NVZ. Public availability is not a redistribution licence:
+      do not commit or republish the PDF; keep attribution. See docs/scope.md.
+
+# Outermost first. Patterns are a first guess, to be tuned on the real PDF in Phase 1.
+hierarchy:
+  - name: chapter
+    display_name: Hoofdstuk
+    heading_pattern: '^Hoofdstuk\s+(?P<label>\d+)\s*(?P<title>.*)$'
+  - name: article
+    display_name: Artikel
+    heading_pattern: '^Artikel\s+(?P<label>\d+\.\d+[a-z]?)\s*(?P<title>.*)$'
+  - name: paragraph
+    display_name: Lid
+    heading_pattern: '^Lid\s+(?P<label>\d+[a-z]?)\b\s*(?P<title>.*)$'
+
+# Generic plugin names, registered in core from Phase 1 onward.
+parser: pdf
+enabled_tools: []

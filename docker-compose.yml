@@ -1,0 +1,23 @@
+# Local infrastructure. Phase 0: Postgres + pgvector only (YAGNI: MinIO/Redis come in Phase 6).
+# Start with `make up`, stop with `make down`. Data survives in the `pgdata` volume.
+name: knowledge-platform
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg17
+    environment:
+      POSTGRES_USER: kp
+      POSTGRES_PASSWORD: kp # local development only; never reuse outside your machine
+      POSTGRES_DB: knowledge_platform
+    ports:
+      - "${KP_DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kp -d knowledge_platform"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

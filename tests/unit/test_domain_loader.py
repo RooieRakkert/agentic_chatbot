@@ -1,0 +1,104 @@
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from knowledge_platform.domains import DomainPackError, discover_domain_dirs, load_domain
+
+VALID_YAML = """\
+id: {id}
+name: Test
+language: en
+description: A test domain.
+scope: [Everything about tests]
+disclaimer: Not real.
+sources:
+  - id: v1
+    document: doc
+    title: Test doc
+    url: https://example.org/doc
+    version_label: "1"
+    valid_from: 2024-01-01
+hierarchy:
+  - name: part
+    display_name: Part
+    heading_pattern: '^Part (?P<label>\\d+)$'
+parser: text
+"""
+
+
+DUPLICATE_LEVEL = """\
+  - name: part
+    display_name: Again
+    heading_pattern: '(?P<label>x)'
+"""
+
+
+def write_pack(root: Path, domain_id: str = "demo", content: str | None = None) -> Path:
+    pack = root / domain_id
+    pack.mkdir()
+    (pack / "domain.yaml").write_text(content or VALID_YAML.format(id=domain_id))
+    return pack
+
+
+def test_shipped_packs_are_valid(domains_dir: Path) -> None:
+    configs = [load_domain(d) for d in discover_domain_dirs(domains_dir)]
+    assert {c.id for c in configs} >= {"cao_ziekenhuizen", "_fixture"}
+
+
+def test_fixture_differs_structurally_from_real_domain(domains_dir: Path) -> None:
+    """R5: the fixture only proves extensibility if it is not a copy of the real domain."""
+    real = load_domain(domains_dir / "cao_ziekenhuizen")
+    fixture = load_domain(domains_dir / "_fixture")
+    assert {h.name for h in real.hierarchy}.isdisjoint(h.name for h in fixture.hierarchy)
+    assert real.language != fixture.language
+
+
+def test_valid_pack_loads(tmp_path: Path) -> None:
+    config = load_domain(write_pack(tmp_path))
+    assert config.id == "demo"
+    assert config.sources[0].valid_until is None
+
+
+@pytest.mark.parametrize(
+    ("edit", "expected_message"),
+    [
+        (lambda y: y.replace("valid_from: 2024-01-01", "valid_from: someday"), "valid_from"),
+        (lambda y: y.replace("parser: text\n", ""), "parser: Field required"),
+        (lambda y: y + "colour: blue\n", "colour: Extra inputs are not permitted"),
+        (lambda y: y.replace("(?P<label>\\d+)", "\\d+"), "named group `(?P<label>...)`"),
+        (lambda y: y.replace("(?P<label>\\d+)", "(?P<label>[)"), "not a valid regular expression"),
+        (lambda y: y.replace("parser:", DUPLICATE_LEVEL + "parser:"), "duplicate hierarchy level"),
+    ],
+    ids=["bad-date", "missing-field", "unknown-field", "no-label-group", "bad-regex", "dup-level"],
+)
+def test_invalid_pack_gives_readable_error(
+    edit: Callable[[str], str], expected_message: str, tmp_path: Path
+) -> None:
+    pack = write_pack(tmp_path, content=edit(VALID_YAML.format(id="demo")))
+    with pytest.raises(DomainPackError) as excinfo:
+        load_domain(pack)
+    assert expected_message in str(excinfo.value)
+    assert "domain.yaml" in str(excinfo.value)
+
+
+def test_id_must_match_folder(tmp_path: Path) -> None:
+    pack = write_pack(tmp_path, "demo", VALID_YAML.format(id="other"))
+    with pytest.raises(DomainPackError, match="must match the folder name"):
+        load_domain(pack)
+
+
+def test_missing_shipped_source_file(tmp_path: Path) -> None:
+    content = VALID_YAML.format(id="demo").replace(
+        "    version_label", "    path: missing.txt\n    version_label"
+    )
+    with pytest.raises(DomainPackError, match=r"missing file 'missing\.txt'"):
+        load_domain(write_pack(tmp_path, content=content))
+
+
+def test_missing_and_malformed_files(tmp_path: Path) -> None:
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(DomainPackError, match="file not found"):
+        load_domain(tmp_path / "empty")
+    with pytest.raises(DomainPackError, match="invalid YAML"):
+        load_domain(write_pack(tmp_path, content="id: [unclosed"))

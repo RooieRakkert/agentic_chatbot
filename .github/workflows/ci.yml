@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:1.0.0-pg17
+        env:
+          POSTGRES_USER: kp
+          POSTGRES_PASSWORD: kp
+          POSTGRES_DB: knowledge_platform
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kp -d knowledge_platform"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      KP_DATABASE_URL: postgresql+psycopg://kp:kp@localhost:5432/knowledge_platform
+      KP_REQUIRE_DB: "1" # integration tests fail instead of skipping without a database
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy
+      - name: Validate domain packs
+        run: uv run kp domains validate
+      - name: Tests (incl. rule R1 domain-word guard)
+        run: uv run pytest
