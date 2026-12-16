@@ -43,7 +43,7 @@ class ErrorCode:
 class Health(BaseModel):
     status: str
     database: bool | None = None
-    llm_configured: bool | None = None
+    llm: str | None = None
 
 
 def get_identity(
@@ -120,13 +120,12 @@ def create_app(service: ChatService) -> FastAPI:
             database = True
         except Exception:
             database = False
-        llm_configured = service.settings.anthropic_api_key is not None
         if not database:
             response.status_code = 503
         return Health(
             status="ok" if database else "unavailable",
             database=database,
-            llm_configured=llm_configured,
+            llm=f"{service.settings.llm}: {service.settings.llm_model}",
         )
 
     @app.get("/api/v1/domains")

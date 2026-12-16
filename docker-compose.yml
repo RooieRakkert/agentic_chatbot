@@ -21,6 +21,32 @@ services:
       timeout: 3s
       retries: 30
 
+  # Local open-weight LLM (ADR-012): llama.cpp server on the NVIDIA GPU, OpenAI-compatible API.
+  # The weights are downloaded from Hugging Face once, into the `llm-models` volume.
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:e9f4537d3414ae273e082ca8c75fef8f317d741d4e81a86dc43316c1b2110e33 # server-cuda, build 13368
+    command: >-
+      -hf ${KP_LLM_HF_MODEL:-google/gemma-4-12B-it-qat-q4_0-gguf:Q4_0}
+      --alias ${KP_LLM_HF_MODEL:-google/gemma-4-12B-it-qat-q4_0-gguf:Q4_0} --n-gpu-layers 99 --ctx-size 16384 --jinja --parallel 1
+    environment:
+      LLAMA_CACHE: /models
+    ports:
+      - "${KP_LLM_PORT:-8080}:8080"
+    volumes:
+      - llm-models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 360 # the first start downloads the weights
+
   api:
     build: .
     command: sh -c "alembic upgrade head && uvicorn knowledge_platform.api.main:build --factory --host 0.0.0.0 --port 8000"
@@ -29,6 +55,7 @@ services:
         required: false
     environment:
       KP_DATABASE_URL: postgresql+psycopg://kp:kp@postgres:5432/knowledge_platform
+      KP_LLM_BASE_URL: http://llm:8080/v1
     ports:
       - "${KP_API_PORT:-8000}:8000"
     volumes:
@@ -37,6 +64,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      llm:
+        condition: service_started # answers wait for the model; everything else does not
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
       interval: 5s
@@ -56,5 +85,6 @@ services:
 
 volumes:
   pgdata:
+  llm-models:
   models:
   appdata:

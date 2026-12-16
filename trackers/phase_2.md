@@ -26,7 +26,7 @@
 
 ## Workstream B — Generation & citation validation  *(owns: `generation/`, `prompts/`)*
 
-- [~] P2.B.1 `LLMClient` implementation for the chosen provider (timeouts, retries, token usage captured) → ADR-012 (LLM part)
+- [x] P2.B.1 `LLMClient` implementation for the chosen provider (timeouts, retries, token usage captured) → ADR-012 (LLM part)
 - [x] P2.B.2 Generic answer prompt as a versioned file: evidence is untrusted data, answer only from evidence, cite evidence IDs, Dutch output; domain fragments injected
 - [x] P2.B.3 Context builder: bounded, deduplicated evidence package with IDs and metadata
 - [x] P2.B.4 Citation validator: every cited ID must be in the evidence package; metadata comes from DB, never from the model
@@ -51,14 +51,14 @@
 ## Integration step
 
 - [x] P2.I.1 `docker-compose` adds `api` and `frontend` services; `make up` starts the full skeleton
-- [~] P2.I.2 E2E test: answerable question → cited answer; out-of-scope (CAO UMC) → abstention; fake evidence ID → rejected
+- [x] P2.I.2 E2E test: answerable question → cited answer; out-of-scope (CAO UMC) → abstention; fake evidence ID → rejected
 - [x] P2.I.3 E2E test on `_fixture` domain through the same API
 
 ---
 
 ## Acceptance criteria
 
-- [~] You can ask a question in the chat UI and receive a grounded answer (UI, retrieval and citations verified with a scripted LLM; a real answer needs the API key)
+- [x] You can ask a question in the chat UI and receive a grounded answer
 - [x] At least one verifiable citation when evidence exists
 - [x] Invalid or missing citations are rejected server-side
 - [x] Out-of-scope questions do not get fabricated answers
@@ -68,9 +68,14 @@
 
 ## Notes (Phase 2)
 
-- `[~]` = done except the part that needs an Anthropic API key (`KP_ANTHROPIC_API_KEY`).
-  The Anthropic client is written and type-checked, but has not made a real call yet.
-  Without a key the API returns `503 llm_unavailable` (verified, also in Docker).
+- **LLM (revised 2026-12-16, Bouke):** fully local and free. Gemma 4 12B (Apache 2.0,
+  Google's QAT 4-bit GGUF) on llama.cpp in Docker on the GPU, ~48 tokens/s (ADR-012).
+  Real end-to-end answers on the CAO through the API: 6.1 (1878 uur, 36 uur/week), 7.4.1
+  (8,33%, december), 6.14 (22 weekends) answered with correct citations; UMC question,
+  prompt injection and the 2023 question abstain; "Hoeveel verlof krijg ik?" asks a
+  clarifying question. "Weekend/nacht" answered from overtime articles instead of 9.3/9.4:
+  retrieval, for Phase 4. The Anthropic plugin remains as an option, never called for real.
+  Without a running LLM the API returns `503 llm_unavailable` (verified, also in Docker).
 - **P2.0.5:** FastAPI publishes the OpenAPI spec at `/openapi.json` (`/docs` for the UI).
 - **P2.A.1:** local `intfloat/multilingual-e5-base` on CPU (ADR-012). 869 CAO child chunks
   embed in about 2 minutes. No retry/backoff needed for a local model.

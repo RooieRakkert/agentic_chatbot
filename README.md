@@ -44,9 +44,10 @@ uv run kp domains validate
 | `uv run streamlit run frontend/app.py` | Chat UI on http://localhost:8501 |
 | `docker compose up -d --build --wait` | The whole stack in Docker: Postgres, API, UI |
 
-Answers need an Anthropic API key in `.env` (`KP_ANTHROPIC_API_KEY`, see
-[ADR-012](docs/adr/012-model-providers.md)). Without it, everything else works and the chat
-shows a clear "answer service unavailable" error.
+Answers come from a local open-weight model (Gemma 4 12B, [ADR-012](docs/adr/012-model-providers.md))
+served by llama.cpp on the GPU: `docker compose up -d llm` (the first start downloads the
+7 GB weights once). Without it, everything else works and the chat shows a clear "answer
+service unavailable" error.
 
 ## Layout
 

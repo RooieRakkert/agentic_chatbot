@@ -28,11 +28,17 @@ class Settings(BaseSettings):
     embedding_passage_prefix: str = "passage: "
     embedding_batch_size: int = 32
 
-    # Answer generation (ADR-012). Without an API key the chat answers with a clear error.
-    llm: str = "anthropic"
-    llm_model: str = "claude-opus-5-5"
+    # Answer generation (ADR-012): a local open-weight model behind llama.cpp by default.
+    # If the LLM is unreachable the chat answers with a clear error.
+    llm: str = "openai_compatible"
+    llm_model: str = "google/gemma-4-12B-it-qat-q4_0-gguf:Q4_0"
+    llm_base_url: str = "http://localhost:8080/v1"
+    llm_temperature: float = 0.2
+    llm_max_tokens: int = 4096
+    llm_thinking: bool = False  # reasoning before answering: better on hard cases, ~10x slower
+    llm_timeout_seconds: float = 300.0
+    # Only for KP_LLM=anthropic (then also set KP_LLM_MODEL, e.g. claude-opus-5-5)
     llm_effort: str = "medium"
-    llm_timeout_seconds: float = 120.0
     anthropic_api_key: SecretStr | None = None
     anthropic_base_url: str = "https://api.anthropic.com"
 

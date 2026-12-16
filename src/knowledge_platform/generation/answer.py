@@ -29,7 +29,9 @@ log = logging.getLogger(__name__)
 
 PROMPT_VERSION = "answer_v1"
 SUPPORTING_TEXT_CHARS = 400
-INLINE_CITATION = re.compile(r"\[(E\d+)\]")
+LABEL = re.compile(r"\bE\d+\b")
+# "[E1]", and also what smaller models write: "[E1, E2]", "[E1, section 7.4.1 part 1]".
+INLINE_CITATION = re.compile(r"\[([^\[\]]*?\bE\d+\b[^\[\]]*)\]")
 
 DETAIL_INSTRUCTIONS = {
     ResponseDetail.BRIEF: "Answer in one to three sentences.",
@@ -121,13 +123,17 @@ def validate(
         return abstain(domain, "the question is ambiguous")
 
     text = (reply.get("answer") or "").strip()
-    cited = list(dict.fromkeys([*reply.get("cited_evidence", []), *INLINE_CITATION.findall(text)]))
+    inline = [label for group in INLINE_CITATION.findall(text) for label in LABEL.findall(group)]
+    cited = list(dict.fromkeys([*reply.get("cited_evidence", []), *inline]))
     unknown = [label for label in cited if label not in package.items]
     if unknown or not cited or not text:
         log.warning("rejected answer: cited=%s unknown=%s", cited, unknown)
         return abstain(domain, "the answer could not be verified against the sources")
     # The reader sees citations numbered 1, 2, ... in the order they are listed.
-    text = INLINE_CITATION.sub(lambda found: f"[{cited.index(found[1]) + 1}]", text)
+    text = INLINE_CITATION.sub(
+        lambda found: "".join(f"[{cited.index(label) + 1}]" for label in LABEL.findall(found[1])),
+        text,
+    )
     return Answer(
         ChatStatus.ANSWERED,
         answer=text,

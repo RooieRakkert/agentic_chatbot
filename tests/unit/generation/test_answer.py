@@ -76,6 +76,17 @@ def test_inline_citations_count_even_if_not_listed(
     assert result.answer == "Open at 07:00 [1], water before 09:00 [2]."
 
 
+def test_loose_citation_brackets_are_normalised(
+    domain: DomainConfig, package: EvidencePackage
+) -> None:
+    reply = answered("Before 09:00 [E1, Rule B2], from 07:00 [E2, E1].", [])
+
+    result = generate_answer("q", domain, package, ScriptedLLM(lambda s, u: reply))
+
+    assert result.status == ChatStatus.ANSWERED
+    assert result.answer == "Before 09:00 [1], from 07:00 [2][1]."
+
+
 @pytest.mark.parametrize(
     "reply",
     [

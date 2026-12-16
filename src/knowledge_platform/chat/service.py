@@ -6,13 +6,12 @@ Transport-agnostic: the API wraps this, tests call it directly.
 import logging
 import uuid
 from dataclasses import dataclass
-from datetime import date
-from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from knowledge_platform.chat.pipeline import AnswerPipeline
 from knowledge_platform.config import Settings
 from knowledge_platform.contracts import (
     ChatRequest,
@@ -30,12 +29,9 @@ from knowledge_platform.contracts import (
     Retriever,
 )
 from knowledge_platform.db import models
-from knowledge_platform.generation.answer import PROMPT_VERSION, Answer, abstain, generate_answer
-from knowledge_platform.generation.context import build_package
+from knowledge_platform.generation.answer import PROMPT_VERSION, Answer
 
 log = logging.getLogger(__name__)
-
-PERSONA_FILE = Path("prompts/persona.md")
 
 
 class NotFoundError(Exception):
@@ -91,29 +87,9 @@ class ChatService:
         )
 
     def _answer(self, request: ChatRequest, domain: DomainConfig) -> Answer:
-        evidence = self.retriever.retrieve(
-            request.message,
-            domain,
-            on_date=request.question_date or date.today(),
-            k=self.settings.retrieval_k,
-        )
-        strong = [e for e in evidence if e.score >= self.settings.min_evidence_score]
-        if not strong:
-            # Nothing worth showing the model: abstain without an LLM call.
-            return abstain(domain, "no relevant passages were found")
-        package = build_package(strong, self.settings.max_context_tokens)
-        return generate_answer(
-            request.message,
-            domain,
-            package,
-            self.llm,
-            persona=self._persona(domain),
-            detail=request.response_detail,
-        )
-
-    def _persona(self, domain: DomainConfig) -> str:
-        path = self.settings.domains_dir / domain.id / PERSONA_FILE
-        return path.read_text(encoding="utf-8") if path.is_file() else ""
+        pipeline = AnswerPipeline(self.retriever, self.llm, self.settings)
+        evidence = pipeline.retrieve(request.message, domain, request.question_date)
+        return pipeline.answer(request.message, domain, evidence, request.response_detail)
 
     def _domain(self, domain_id: str) -> DomainConfig:
         try:

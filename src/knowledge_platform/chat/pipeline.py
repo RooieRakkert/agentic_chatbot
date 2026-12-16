@@ -1,0 +1,56 @@
+"""Question -> evidence -> verified answer. Shared by the chat service and the evaluation runner,
+so evaluations measure exactly what users get."""
+
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+from knowledge_platform.config import Settings
+from knowledge_platform.contracts import (
+    DomainConfig,
+    Evidence,
+    LLMClient,
+    ResponseDetail,
+    Retriever,
+)
+from knowledge_platform.generation.answer import Answer, abstain, generate_answer
+from knowledge_platform.generation.context import build_package
+
+PERSONA_FILE = Path("prompts/persona.md")
+
+
+@dataclass(frozen=True)
+class AnswerPipeline:
+    retriever: Retriever
+    llm: LLMClient
+    settings: Settings
+
+    def retrieve(self, question: str, domain: DomainConfig, on_date: date | None) -> list[Evidence]:
+        return self.retriever.retrieve(
+            question, domain, on_date=on_date or date.today(), k=self.settings.retrieval_k
+        )
+
+    def answer(
+        self,
+        question: str,
+        domain: DomainConfig,
+        evidence: list[Evidence],
+        detail: ResponseDetail = ResponseDetail.STANDARD,
+    ) -> Answer:
+        """Raises LLMError when the provider fails."""
+        strong = [e for e in evidence if e.score >= self.settings.min_evidence_score]
+        if not strong:
+            # Nothing worth showing the model: abstain without an LLM call.
+            return abstain(domain, "no relevant passages were found")
+        return generate_answer(
+            question,
+            domain,
+            build_package(strong, self.settings.max_context_tokens),
+            self.llm,
+            persona=self.persona(domain),
+            detail=detail,
+        )
+
+    def persona(self, domain: DomainConfig) -> str:
+        path = self.settings.domains_dir / domain.id / PERSONA_FILE
+        return path.read_text(encoding="utf-8") if path.is_file() else ""

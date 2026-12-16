@@ -10,6 +10,6 @@ decision; supersede rather than rewrite an accepted ADR.
 | [002](002-postgres-pgvector.md) | PostgreSQL + pgvector as the single store | Accepted |
 | [010](010-compose-boundary.md) | Docker Compose and its limits | Accepted |
 | [011](011-domain-packs.md) | Domain packs and a domain-agnostic core | Accepted |
-| [012](012-model-providers.md) | Local e5 embeddings, Anthropic Claude for answers | Accepted (LLM provisional) |
+| [012](012-model-providers.md) | Local e5 embeddings, local Gemma 4 LLM (llama.cpp) | Accepted |
 | [013](013-streamlit-ui.md) | Streamlit for the first chat UI | Accepted |
 | [014](014-pdf-parser.md) | PyMuPDF as the default PDF parser | Accepted |
