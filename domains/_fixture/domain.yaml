@@ -42,6 +42,8 @@ hierarchy:
 references:
   - level: rule
     pattern: '(?i)\brule\s+(?P<label>[A-Z]\d+)\b'
+  - level: part
+    pattern: '\bPART\s+(?P<label>[IVX]+)\b'
 
 parser: text
 enabled_tools: []

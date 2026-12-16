@@ -113,5 +113,97 @@ def embed(domain: Annotated[str, typer.Option(help="Domain id, e.g. _fixture.")]
     typer.echo(f"EMBEDDED   {count} chunk(s) of {config.id} with {embedder.model_name}")
 
 
+@app.command("download-llm")
+def download_llm() -> None:
+    """Download the local LLM's weights (GGUF) once into KP_LLM_MODELS_DIR."""
+    from huggingface_hub import hf_hub_download
+
+    settings = get_settings()
+    path = Path(
+        hf_hub_download(
+            settings.llm_gguf_repo, settings.llm_gguf_file, local_dir=settings.llm_models_dir
+        )
+    )
+    size_gb = path.stat().st_size / 1e9
+    typer.echo(f"READY  {path} ({size_gb:.1f} GB); start it with `docker compose up -d llm`")
+
+
+@app.command("eval")
+def evaluate(
+    domain: Annotated[str, typer.Option(help="Domain id, e.g. _fixture.")],
+    split: Annotated[str, typer.Option(help="Dataset file evals/<split>.jsonl.")] = "dev",
+    mode: Annotated[str, typer.Option(help="retrieval (no LLM) or full.")] = "retrieval",
+    config: Annotated[
+        Path | None, typer.Option(help="YAML of settings to override, e.g. retrieval_k: 5.")
+    ] = None,
+    judge: Annotated[bool, typer.Option(help="Also grade answers with the LLM judge.")] = False,
+    limit: Annotated[int | None, typer.Option(help="Only the first N cases.")] = None,
+) -> None:
+    """Evaluate a configuration on a domain's gold dataset; writes JSON + Markdown reports."""
+    import os
+
+    import yaml
+
+    if config is not None:  # overrides apply to this process only
+        for key, value in (yaml.safe_load(config.read_text(encoding="utf-8")) or {}).items():
+            os.environ[f"KP_{key.upper()}"] = str(value)
+        get_settings.cache_clear()
+
+    from knowledge_platform.chat.pipeline import AnswerPipeline
+    from knowledge_platform.contracts.evaluation import EvalMode
+    from knowledge_platform.db.session import get_sessionmaker
+    from knowledge_platform.embedding import embedders
+    from knowledge_platform.evaluation.judge import Judge
+    from knowledge_platform.evaluation.reports import write_run
+    from knowledge_platform.evaluation.runner import DatasetError, load_dataset, run_eval
+    from knowledge_platform.generation.llm import llms
+    from knowledge_platform.retrieval import VectorRetriever
+
+    settings = get_settings()
+    domain_config, domain_dir = _load(domain)
+    try:
+        cases, sha = load_dataset(domain_dir, split)
+    except DatasetError as exc:
+        typer.echo(f"FAILED  {exc}", err=True)
+        raise typer.Exit(1) from None
+    sessions = get_sessionmaker()
+    llm = llms.create(settings.llm)
+    embedder = embedders.create(settings.embedder)
+    embedder.embed_query("warm-up")  # load the model now, not inside the first case's latency
+    pipeline = AnswerPipeline(VectorRetriever(sessions, embedder), llm, settings)
+
+    def progress(done: int, total: int) -> None:
+        if done % 10 == 0 or done == total:
+            typer.echo(f"  {done}/{total}")
+
+    run = run_eval(
+        cases[:limit],
+        domain_config,
+        pipeline,
+        sessions,
+        split=split,
+        mode=EvalMode(mode),
+        dataset_sha256=sha,
+        judge=Judge(llm) if judge else None,
+        progress=progress,
+    )
+    json_path, md_path = write_run(run, settings.eval_dir / domain_config.id)
+    for name, value in run.aggregate.items():
+        if not name.startswith("latency"):
+            typer.echo(f"  {name:<28} {value:.3f}")
+    typer.echo(f"EVALUATED  {run.case_count} case(s) -> {md_path} and {json_path.name}")
+
+
+@app.command("eval-compare")
+def eval_compare(
+    before: Annotated[Path, typer.Argument(help="Earlier run (JSON).")],
+    after: Annotated[Path, typer.Argument(help="Later run (JSON).")],
+) -> None:
+    """Compare two evaluation runs side by side (Markdown on stdout)."""
+    from knowledge_platform.evaluation.reports import compare, load_run
+
+    typer.echo(compare(load_run(before), load_run(after)))
+
+
 if __name__ == "__main__":
     app()

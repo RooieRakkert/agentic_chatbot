@@ -39,15 +39,20 @@ uv run kp domains validate
 | `make check` | Everything CI runs |
 | `uv run kp --help` | Command line (`kp domains list`, `kp domains validate`) |
 | `uv run kp ingest --domain <id>` | Ingest a domain's sources; QA report in `data/reports/<id>/` (`--force` to redo unchanged sources) |
+| `uv run kp download-llm` | Download the local LLM weights once into `data/models/llm/` (mounted into the `llm` container) |
 | `uv run kp embed --domain <id>` | Embed the domain's searchable chunks (downloads the model once, about 1 GB) |
 | `uv run uvicorn knowledge_platform.api.main:build --factory` | API on http://localhost:8000 (docs at `/docs`) |
 | `uv run streamlit run frontend/app.py` | Chat UI on http://localhost:8501 |
-| `docker compose up -d --build --wait` | The whole stack in Docker: Postgres, API, UI |
+| `uv run kp eval --domain <id> --split dev [--mode full --judge]` | Evaluate on the gold dataset; reports in `data/evals/<id>/` |
+| `uv run kp eval-compare <run1.json> <run2.json>` | Compare two evaluation runs |
+| `docker compose up -d --build --wait` | The whole stack in Docker: Postgres, LLM, API, UI |
 
 Answers come from a local open-weight model (Gemma 4 12B, [ADR-012](docs/adr/012-model-providers.md))
-served by llama.cpp on the GPU: `docker compose up -d llm` (the first start downloads the
-7 GB weights once). Without it, everything else works and the chat shows a clear "answer
-service unavailable" error.
+served by llama.cpp on the GPU. `uv run kp download-llm` stores the 7 GB weights once in
+`data/models/llm/`; `docker compose up -d llm` serves them from there. Without it, everything
+else works and the chat shows a clear "answer service unavailable" error.
+
+**Run and test the whole system:** [docs/running-end-to-end.md](docs/running-end-to-end.md).
 
 ## Layout
 
@@ -63,6 +68,7 @@ src/knowledge_platform/
 ├── retrieval/   # question -> ranked, citable evidence
 ├── generation/  # prompt, evidence package, LLM client, citation validation
 ├── chat/        # one chat turn: retrieve -> generate -> validate -> store
+├── evaluation/  # gold-set runner, metrics, LLM judge, reports
 ├── api/         # FastAPI app
 └── cli.py       # `kp` command
 frontend/        # Streamlit chat UI (talks only to the API)
@@ -71,7 +77,7 @@ tests/           # unit/ and integration/ (disposable test database)
 docs/            # ADRs, scope, guides
 ```
 
-More packages (evaluation, agent) arrive phase by phase.
+More packages (agent, tools) arrive phase by phase.
 
 ## Ground rules
 

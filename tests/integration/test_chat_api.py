@@ -2,58 +2,16 @@
 Postgres; only the LLM is scripted (no API key needed)."""
 
 import uuid
-from collections.abc import Iterator
-from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, text
-from sqlalchemy.orm import sessionmaker
 
 from knowledge_platform.api.app import create_app
 from knowledge_platform.chat import ChatService
-from knowledge_platform.config import Settings
-from knowledge_platform.domains import load_domain
-from knowledge_platform.embedding.hashing import HashingEmbedder
-from knowledge_platform.ingestion.embeddings import embed_domain
-from knowledge_platform.ingestion.pipeline import IngestContext, ingest_domain
-from knowledge_platform.retrieval import VectorRetriever
-from knowledge_platform.storage import LocalBlobStore
 from tests.fakes import ScriptedLLM, abstained, answered
 
 USER = {"X-User-Id": "alice"}
-
-
-@pytest.fixture(scope="module")
-def service(
-    engine: Engine, domains_dir: Path, tmp_path_factory: pytest.TempPathFactory
-) -> Iterator[ChatService]:
-    tmp = tmp_path_factory.mktemp("chat")
-    settings = Settings(
-        domains_dir=domains_dir,
-        blob_dir=tmp / "blobs",
-        report_dir=tmp / "reports",
-        min_evidence_score=0.2,  # hashing-embedder scores are lower than real ones
-        retrieval_k=3,
-    )
-    sessions = sessionmaker(bind=engine, expire_on_commit=False)
-    pack = domains_dir / "_fixture"
-    domain = load_domain(pack)
-    ingest_domain(
-        domain, pack, IngestContext(sessions, LocalBlobStore(settings.blob_dir), settings)
-    )
-    embedder = HashingEmbedder()
-    embed_domain(domain.id, sessions, embedder)
-    yield ChatService(
-        sessions=sessions,
-        retriever=VectorRetriever(sessions, embedder),
-        llm=ScriptedLLM(),
-        domains={domain.id: domain},
-        settings=settings,
-    )
-    with engine.begin() as conn:
-        conn.execute(text("TRUNCATE domains, ingestion_runs CASCADE"))
 
 
 @pytest.fixture
@@ -96,6 +54,16 @@ def test_exact_reference_is_retrieved_first(client: TestClient, llm: ScriptedLLM
     body = ask(client, "what does rule c1 say")
 
     assert body["citations"][0]["section_path"][-1]["label"] == "C1"
+
+
+def test_reference_to_a_section_without_own_chunks_finds_its_subtree(
+    client: TestClient, llm: ScriptedLLM
+) -> None:
+    llm.reply = lambda system, user: answered("See [E1] and [E2].", ["E1", "E2"])
+
+    body = ask(client, "Summarise PART II")
+
+    assert [c["section_path"][-1]["label"] for c in body["citations"]] == ["B1", "B2"]
 
 
 def test_invented_evidence_id_is_rejected(client: TestClient, llm: ScriptedLLM) -> None:

@@ -25,15 +25,15 @@ services:
   # The weights are downloaded from Hugging Face once, into the `llm-models` volume.
   llm:
     image: ghcr.io/ggml-org/llama.cpp@sha256:e9f4537d3414ae273e082ca8c75fef8f317d741d4e81a86dc43316c1b2110e33 # server-cuda, build 13368
+    # Serves the GGUF that `uv run kp download-llm` stored on the host (no download here).
     command: >-
-      -hf ${KP_LLM_HF_MODEL:-google/gemma-4-12B-it-qat-q4_0-gguf:Q4_0}
-      --alias ${KP_LLM_HF_MODEL:-google/gemma-4-12B-it-qat-q4_0-gguf:Q4_0} --n-gpu-layers 99 --ctx-size 16384 --jinja --parallel 1
-    environment:
-      LLAMA_CACHE: /models
+      --model /models/${KP_LLM_GGUF_FILE:-gemma-4-12b-it-qat-q4_0.gguf}
+      --alias ${KP_LLM_MODEL:-gemma-4-12b-it-qat-q4_0}
+      --n-gpu-layers 99 --ctx-size 16384 --jinja --parallel 1
     ports:
       - "${KP_LLM_PORT:-8080}:8080"
     volumes:
-      - llm-models:/models
+      - ${KP_LLM_MODELS_DIR:-./data/models/llm}:/models:ro
     deploy:
       resources:
         reservations:
@@ -45,7 +45,7 @@ services:
       test: ["CMD", "curl", "-fs", "http://localhost:8080/health"]
       interval: 10s
       timeout: 5s
-      retries: 360 # the first start downloads the weights
+      retries: 30 # loading 7 GB into VRAM takes ~20 s
 
   api:
     build: .
@@ -85,6 +85,5 @@ services:
 
 volumes:
   pgdata:
-  llm-models:
   models:
   appdata:

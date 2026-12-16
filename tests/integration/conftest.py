@@ -7,6 +7,7 @@ in CI (KP_REQUIRE_DB=1) they fail instead, so a broken database is never hidden.
 import os
 import uuid
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from alembic import command
@@ -14,9 +15,18 @@ from alembic.config import Config
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import sessionmaker
 
-from knowledge_platform.config import get_settings
+from knowledge_platform.chat import ChatService
+from knowledge_platform.config import Settings, get_settings
+from knowledge_platform.domains import load_domain
+from knowledge_platform.embedding.hashing import HashingEmbedder
+from knowledge_platform.ingestion.embeddings import embed_domain
+from knowledge_platform.ingestion.pipeline import IngestContext, ingest_domain
+from knowledge_platform.retrieval import VectorRetriever
+from knowledge_platform.storage import LocalBlobStore
 from tests.conftest import REPO_ROOT
+from tests.fakes import ScriptedLLM
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -63,3 +73,35 @@ def engine(alembic_config: Config, database_url: str) -> Iterator[Engine]:
     engine = create_engine(database_url)
     yield engine
     engine.dispose()
+
+
+@pytest.fixture(scope="module")
+def service(
+    engine: Engine, domains_dir: Path, tmp_path_factory: pytest.TempPathFactory
+) -> Iterator[ChatService]:
+    """`_fixture` ingested and embedded (hashing embedder); the LLM is scripted."""
+    tmp = tmp_path_factory.mktemp("chat")
+    settings = Settings(
+        domains_dir=domains_dir,
+        blob_dir=tmp / "blobs",
+        report_dir=tmp / "reports",
+        min_evidence_score=0.2,  # hashing-embedder scores are lower than real ones
+        retrieval_k=3,
+    )
+    sessions = sessionmaker(bind=engine, expire_on_commit=False)
+    pack = domains_dir / "_fixture"
+    domain = load_domain(pack)
+    ingest_domain(
+        domain, pack, IngestContext(sessions, LocalBlobStore(settings.blob_dir), settings)
+    )
+    embedder = HashingEmbedder()
+    embed_domain(domain.id, sessions, embedder)
+    yield ChatService(
+        sessions=sessions,
+        retriever=VectorRetriever(sessions, embedder),
+        llm=ScriptedLLM(),
+        domains={domain.id: domain},
+        settings=settings,
+    )
+    with engine.begin() as conn:
+        conn.execute(text("TRUNCATE domains, ingestion_runs CASCADE"))

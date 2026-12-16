@@ -43,6 +43,11 @@ about 20 s instead of 3. Phase 3 measures whether it improves quality.
 The `anthropic` plugin (Claude via the official SDK) stays available as an option
 (`KP_LLM=anthropic`, `KP_LLM_MODEL`, `KP_ANTHROPIC_API_KEY`).
 
+**Weights on the host, not in a Docker volume:** `kp download-llm` downloads the GGUF named
+by `KP_LLM_GGUF_REPO` / `KP_LLM_GGUF_FILE` once into `data/models/llm/`, and compose mounts
+that folder read-only into the `llm` container. The download is a repeatable command, the
+file survives `docker compose down -v`, and the same file works with a native `llama-server`.
+
 ## Consequences
 - No document text or question leaves the machine; no API costs.
 - Needs an NVIDIA GPU with Docker GPU support for usable speed (CPU-only works, slowly).

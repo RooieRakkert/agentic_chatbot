@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Row, Select, and_, func, or_, select, text
+from sqlalchemy import ColumnElement, Row, Select, and_, func, or_, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from knowledge_platform.contracts import ChunkRole, DomainConfig, Embedder, Evidence, SectionRef
@@ -103,12 +103,15 @@ class VectorRetriever:
                 for level, label in wanted
             )
         )
+        # Match sections directly: a cited article often has no chunk of its own, only its
+        # paragraphs do.
+        version = models.DocumentVersion
         found_ids = list(
             session.scalars(
-                _evidence_query(domain.id, on_date)
-                .with_only_columns(models.Section.id)
-                .where(matches)
-                .distinct()
+                select(models.Section.id)
+                .join(version, version.id == models.Section.document_version_id)
+                .join(models.Document, models.Document.id == version.document_id)
+                .where(models.Document.domain_id == domain.id, _valid_on(on_date), matches)
             )
         )
         if not found_ids:
@@ -143,9 +146,16 @@ def _evidence_query(domain_id: str, on_date: date) -> Select[*tuple[Any, ...]]:
         .where(
             models.Chunk.domain_id == domain_id,
             models.Chunk.role == ChunkRole.CHILD,
-            version.valid_from <= on_date,
-            or_(version.valid_until.is_(None), version.valid_until >= on_date),
+            _valid_on(on_date),
         )
+    )
+
+
+def _valid_on(on_date: date) -> ColumnElement[bool]:
+    version = models.DocumentVersion
+    return and_(
+        version.valid_from <= on_date,
+        or_(version.valid_until.is_(None), version.valid_until >= on_date),
     )
 
 

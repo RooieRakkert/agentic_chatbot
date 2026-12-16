@@ -36,3 +36,11 @@ jobs:
         run: uv run kp domains validate
       - name: Tests (incl. rule R1 domain-word guard)
         run: uv run pytest
+      - name: Evaluation smoke run (_fixture, retrieval only, offline embedder)
+        env:
+          KP_EMBEDDER: hashing
+        run: |
+          uv run alembic upgrade head
+          uv run kp ingest --domain _fixture
+          uv run kp embed --domain _fixture
+          uv run kp eval --domain _fixture --mode retrieval

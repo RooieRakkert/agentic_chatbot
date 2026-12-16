@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     domains_dir: Path = Path("domains")
     blob_dir: Path = Path("data/blobs")
     report_dir: Path = Path("data/reports")
+    eval_dir: Path = Path("data/evals")
     max_source_bytes: int = 100 * 1024 * 1024
     download_timeout_seconds: float = 60.0
 
@@ -31,7 +32,12 @@ class Settings(BaseSettings):
     # Answer generation (ADR-012): a local open-weight model behind llama.cpp by default.
     # If the LLM is unreachable the chat answers with a clear error.
     llm: str = "openai_compatible"
-    llm_model: str = "google/gemma-4-12B-it-qat-q4_0-gguf:Q4_0"
+    llm_model: str = "gemma-4-12b-it-qat-q4_0"  # name the llm service serves the weights under
+    # Weights for the local llm service: `kp download-llm` puts this file in llm_models_dir,
+    # which docker-compose.yml mounts read-only into the llama.cpp container.
+    llm_gguf_repo: str = "google/gemma-4-12B-it-qat-q4_0-gguf"
+    llm_gguf_file: str = "gemma-4-12b-it-qat-q4_0.gguf"
+    llm_models_dir: Path = Path("data/models/llm")
     llm_base_url: str = "http://localhost:8080/v1"
     llm_temperature: float = 0.2
     llm_max_tokens: int = 4096

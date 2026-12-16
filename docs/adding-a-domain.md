@@ -56,8 +56,19 @@ Optionally add `prompts/persona.md`: a few lines on who the assistant is talking
 words they use. It is inserted into the generic answer prompt, next to `scope`, `out_of_scope`
 and `language` from `domain.yaml`. Then pick the domain in the chat UI.
 
+## 6. Gold dataset and evaluation
+Write questions with their expected sections, facts and behaviour in
+`evals/dev.jsonl`, `evals/validation.jsonl` and `evals/test.jsonl` (plus `adversarial.jsonl`),
+one JSON object per line; see [`domains/cao_ziekenhuizen/evals/README.md`](../domains/cao_ziekenhuizen/evals/README.md)
+for the format and how to split by article. Then:
+```bash
+uv run kp eval --domain <domain_id> --split dev                    # retrieval only, fast
+uv run kp eval --domain <domain_id> --split dev --mode full --judge  # answers too
+uv run kp eval-compare data/evals/<id>/<run1>.json data/evals/<id>/<run2>.json
+```
+Reports land in `data/evals/<domain_id>/` ([ADR-015](adr/015-evaluation-results-as-files.md)).
+
 ## Later steps (added by their phase)
-- Phase 3: gold dataset in `evals/` and running evaluations.
 - Phase 4: `vocabulary.yaml` (synonyms, abbreviations).
 
 ## If the domain needs something new
