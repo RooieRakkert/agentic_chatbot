@@ -3,8 +3,9 @@
 The user's identity and role never appear here: they come from the auth context.
 """
 
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
@@ -45,6 +46,7 @@ class Citation(BaseModel):
 
     evidence_id: UUID
     document_title: str
+    version_label: str
     section_path: list[SectionRef]
     page_start: int | None = None
     source_url: HttpUrl
@@ -55,6 +57,7 @@ class ChatResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     conversation_id: UUID
+    message_id: UUID = Field(description="The stored answer; send it with feedback.")
     request_id: UUID
     status: ChatStatus
     answer: str | None = None
@@ -62,3 +65,53 @@ class ChatResponse(BaseModel):
     clarification_question: str | None = None
     abstention_reason: str | None = None
     trace_id: str | None = None
+
+
+class FeedbackRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message_id: UUID
+    rating: Literal[-1, 1]
+    comment: str | None = Field(default=None, max_length=2000)
+
+
+class ConversationMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    role: Literal["user", "assistant"]
+    content: str
+    created_at: datetime
+    status: ChatStatus | None = None
+    citations: list[Citation] = Field(default_factory=list)
+
+
+class Conversation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    domain_id: str
+    messages: list[ConversationMessage]
+
+
+class IndexedVersion(BaseModel):
+    """A document version the chat can answer from, for the UI's version banner."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    document_title: str
+    version_label: str
+    valid_from: date
+    valid_until: date | None = None
+    source_url: HttpUrl
+
+
+class DomainInfo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    name: str
+    language: str
+    description: str
+    disclaimer: str
+    versions: list[IndexedVersion]

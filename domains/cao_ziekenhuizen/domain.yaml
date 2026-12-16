@@ -27,6 +27,10 @@ disclaimer: >
   werkgever, functie, arbeidsovereenkomst en eventuele aanvullende afspraken. Neem bij twijfel
   contact op met je HR-afdeling.
 
+abstention_message: >
+  Ik kan deze vraag niet beantwoorden op basis van de CAO Ziekenhuizen 2025-2027. Neem bij
+  twijfel contact op met je HR-afdeling.
+
 sources:
   - id: cao_2025_2027
     document: cao_ziekenhuizen
@@ -68,6 +72,11 @@ hierarchy:
   - name: paragraph
     display_name: Lid
     heading_pattern: '^(?P<label>\d{1,2})\.$'
+
+# Questions that cite an article ("artikel 6.14", "art. 7.4.1") get that article as evidence.
+references:
+  - level: article
+    pattern: '(?i)\bart(?:ikel|\.)?\s*(?P<label>\d+(?:\.\d+)+[a-z]?)'
 
 preamble_display_name: Inleiding
 table_display_name: Tabel

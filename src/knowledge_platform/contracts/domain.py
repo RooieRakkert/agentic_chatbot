@@ -161,6 +161,20 @@ class ChunkingConfig(StrictModel):
     max_parent_tokens: int = Field(default=2000, ge=50)
 
 
+class ReferencePattern(StrictModel):
+    """How users cite a section in a question, e.g. 'art. 4.3' -> level article, label 4.3."""
+
+    level: str
+    pattern: str = Field(description="Regex with a named group `(?P<label>...)`.")
+
+    @field_validator("pattern")
+    @classmethod
+    def _pattern_compiles(cls, value: str) -> str:
+        if "label" not in _check_regex(value).groupindex:
+            raise ValueError("must contain a named group `(?P<label>...)`")
+        return value
+
+
 class DomainConfig(StrictModel):
     """Everything the core needs to know about one knowledge domain."""
 
@@ -171,6 +185,10 @@ class DomainConfig(StrictModel):
     scope: list[str] = Field(min_length=1, description="What questions this domain answers.")
     out_of_scope: list[str] = Field(default_factory=list)
     disclaimer: str
+    abstention_message: str = Field(
+        default="I cannot answer this question from the indexed sources.",
+        description="Shown when the assistant abstains, in the domain's language.",
+    )
     sources: list[SourceSpec] = Field(min_length=1)
     hierarchy: list[HierarchyLevel] = Field(
         min_length=1, description="Structure levels, outermost first."
@@ -178,6 +196,9 @@ class DomainConfig(StrictModel):
     parser: str = Field(description="Name of a registered DocumentParser plugin.")
     normalisation: NormalisationConfig = Field(default_factory=NormalisationConfig)
     chunking: ChunkingConfig = Field(default_factory=ChunkingConfig)
+    references: list[ReferencePattern] = Field(
+        default_factory=list, description="Exact section lookups for questions that cite one."
+    )
     preamble_display_name: str = "Preamble"
     table_display_name: str = "Table"
     enabled_tools: list[str] = Field(default_factory=list)
@@ -195,6 +216,9 @@ class DomainConfig(StrictModel):
         reserved = sorted(RESERVED_LEVELS & set(level_names))
         if reserved:
             raise ValueError(f"level name(s) reserved by the core: {', '.join(reserved)}")
+        for reference in self.references:
+            if reference.level not in level_names:
+                raise ValueError(f"references: level '{reference.level}' is not a hierarchy level")
         for field in ("parent_level", "child_level"):
             name = getattr(self.chunking, field)
             if name is not None and name not in level_names:

@@ -39,6 +39,10 @@ hierarchy:
     display_name: Rule
     heading_pattern: '^Rule\s+(?P<label>[A-Z]\d+)\.\s*(?P<title>.*)$'
 
+references:
+  - level: rule
+    pattern: '(?i)\brule\s+(?P<label>[A-Z]\d+)\b'
+
 parser: text
 enabled_tools: []
 

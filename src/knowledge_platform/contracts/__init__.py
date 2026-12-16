@@ -9,6 +9,11 @@ from knowledge_platform.contracts.chat import (
     ChatResponse,
     ChatStatus,
     Citation,
+    Conversation,
+    ConversationMessage,
+    DomainInfo,
+    FeedbackRequest,
+    IndexedVersion,
     ResponseDetail,
 )
 from knowledge_platform.contracts.documents import (
@@ -34,13 +39,16 @@ from knowledge_platform.contracts.domain import (
     PageRange,
     SourceSpec,
 )
+from knowledge_platform.contracts.identity import Identity, Role
 from knowledge_platform.contracts.protocols import (
     BlobStore,
     DocumentParser,
     Embedder,
     InvalidSourceError,
     LLMClient,
+    LLMError,
     Message,
+    Retriever,
 )
 
 __all__ = [
@@ -54,16 +62,23 @@ __all__ = [
     "ChunkRole",
     "ChunkingConfig",
     "Citation",
+    "Conversation",
+    "ConversationMessage",
     "Document",
     "DocumentParser",
     "DocumentVersion",
     "DomainConfig",
+    "DomainInfo",
     "Embedder",
     "Evidence",
+    "FeedbackRequest",
     "HierarchyLevel",
+    "Identity",
+    "IndexedVersion",
     "IngestionReport",
     "InvalidSourceError",
     "LLMClient",
+    "LLMError",
     "Message",
     "NormalisationConfig",
     "PageRange",
@@ -71,6 +86,8 @@ __all__ = [
     "ParsedElement",
     "ParsedPage",
     "ResponseDetail",
+    "Retriever",
+    "Role",
     "Section",
     "SectionRef",
     "SourceSpec",

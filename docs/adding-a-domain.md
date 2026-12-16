@@ -26,6 +26,8 @@ The schema is `knowledge_platform.contracts.DomainConfig`. Unknown keys are erro
 | `normalisation.drop_line_patterns` | Regexes for running headers/footers to remove |
 | `chunking` | `parent_level` (whole sections used as expansion context), `child_level` (retrieval unit, default the deepest level), token budgets |
 | `preamble_display_name`, `table_display_name` | How the core's own section types are named in citations |
+| `references` | How users cite a section, e.g. `level: article`, `pattern: '(?i)\bart(?:ikel)?\s*(?P<label>\d+(?:\.\d+)+)'`. A match fetches that section directly, ahead of vector search |
+| `abstention_message` | What the assistant says, in the domain's language, when the sources do not answer the question |
 | `enabled_tools` | Agent tools this domain may use (from Phase 5) |
 
 ## 3. Validate
@@ -46,8 +48,15 @@ mean a heading pattern is too loose (a numbered list looks like a heading) or to
 heading is missed). Tune `domain.yaml` and re-run with `--force` until the report looks right.
 Re-running is always safe: section and chunk IDs are deterministic.
 
+## 5. Embed and chat
+```bash
+uv run kp embed --domain <domain_id>     # vectors for the searchable chunks
+```
+Optionally add `prompts/persona.md`: a few lines on who the assistant is talking to and the
+words they use. It is inserted into the generic answer prompt, next to `scope`, `out_of_scope`
+and `language` from `domain.yaml`. Then pick the domain in the chat UI.
+
 ## Later steps (added by their phase)
-- Phase 2: prompt fragments in `prompts/`.
 - Phase 3: gold dataset in `evals/` and running evaluations.
 - Phase 4: `vocabulary.yaml` (synonyms, abbreviations).
 

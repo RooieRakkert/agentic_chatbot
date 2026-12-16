@@ -39,6 +39,14 @@ uv run kp domains validate
 | `make check` | Everything CI runs |
 | `uv run kp --help` | Command line (`kp domains list`, `kp domains validate`) |
 | `uv run kp ingest --domain <id>` | Ingest a domain's sources; QA report in `data/reports/<id>/` (`--force` to redo unchanged sources) |
+| `uv run kp embed --domain <id>` | Embed the domain's searchable chunks (downloads the model once, about 1 GB) |
+| `uv run uvicorn knowledge_platform.api.main:build --factory` | API on http://localhost:8000 (docs at `/docs`) |
+| `uv run streamlit run frontend/app.py` | Chat UI on http://localhost:8501 |
+| `docker compose up -d --build --wait` | The whole stack in Docker: Postgres, API, UI |
+
+Answers need an Anthropic API key in `.env` (`KP_ANTHROPIC_API_KEY`, see
+[ADR-012](docs/adr/012-model-providers.md)). Without it, everything else works and the chat
+shows a clear "answer service unavailable" error.
 
 ## Layout
 
@@ -50,13 +58,19 @@ src/knowledge_platform/
 ├── db/          # SQLAlchemy models, repositories, Alembic migrations
 ├── ingestion/   # acquire -> validate -> parse -> normalise -> structure -> chunk -> store
 ├── storage/     # blob store for original source files
+├── embedding/   # embedder plugins (local e5, test hashing)
+├── retrieval/   # question -> ranked, citable evidence
+├── generation/  # prompt, evidence package, LLM client, citation validation
+├── chat/        # one chat turn: retrieve -> generate -> validate -> store
+├── api/         # FastAPI app
 └── cli.py       # `kp` command
+frontend/        # Streamlit chat UI (talks only to the API)
 domains/         # domain packs: one folder per domain (content, not code)
 tests/           # unit/ and integration/ (disposable test database)
 docs/            # ADRs, scope, guides
 ```
 
-More packages (retrieval, generation, agent, api, frontend) arrive phase by phase.
+More packages (evaluation, agent) arrive phase by phase.
 
 ## Ground rules
 

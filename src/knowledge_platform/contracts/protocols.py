@@ -5,9 +5,11 @@ and selected per domain in domain.yaml.
 """
 
 from collections.abc import Sequence
-from typing import Literal, Protocol, TypedDict
+from datetime import date
+from typing import Any, Literal, Protocol, TypedDict
 
-from knowledge_platform.contracts.documents import ParsedDocument
+from knowledge_platform.contracts.documents import Evidence, ParsedDocument
+from knowledge_platform.contracts.domain import DomainConfig
 
 
 class InvalidSourceError(ValueError):
@@ -27,21 +29,48 @@ class DocumentParser(Protocol):
 
 
 class Embedder(Protocol):
-    model_name: str
-    dimension: int
+    """Text -> vectors. Queries and passages are embedded separately because many models
+    (e.g. E5) expect a different prefix for each."""
 
-    def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
+    model_name: str
+
+    @property
+    def dimension(self) -> int: ...
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]: ...
+
+    def embed_query(self, text: str) -> list[float]: ...
 
 
 class Message(TypedDict):
-    role: Literal["system", "user", "assistant"]
+    role: Literal["user", "assistant"]
     content: str
+
+
+class LLMError(RuntimeError):
+    """The model provider failed, refused, or is not configured. Message is for logs."""
 
 
 class LLMClient(Protocol):
     model_name: str
 
-    def complete(self, messages: Sequence[Message]) -> str: ...
+    def complete(
+        self,
+        system: str,
+        messages: Sequence[Message],
+        *,
+        json_schema: dict[str, Any] | None = None,
+    ) -> str:
+        """The model's text reply; valid JSON for `json_schema` when given. Raises LLMError."""
+        ...
+
+
+class Retriever(Protocol):
+    def retrieve(
+        self, query: str, domain: DomainConfig, *, on_date: date, k: int
+    ) -> list[Evidence]:
+        """Best evidence for `query` from document versions valid on `on_date`."""
+        ...
 
 
 class BlobStore(Protocol):

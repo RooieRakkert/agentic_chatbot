@@ -96,5 +96,22 @@ def ingest(
         )
 
 
+@app.command()
+def embed(domain: Annotated[str, typer.Option(help="Domain id, e.g. _fixture.")]) -> None:
+    """Embed the domain's searchable chunks with the configured embedding model."""
+    from knowledge_platform.db.session import get_sessionmaker
+    from knowledge_platform.embedding import embedders
+    from knowledge_platform.ingestion.embeddings import embed_domain
+
+    config, _ = _load(domain)
+    embedder = embedders.create(get_settings().embedder)
+
+    def progress(done: int, total: int) -> None:
+        typer.echo(f"  {done}/{total}")
+
+    count = embed_domain(config.id, get_sessionmaker(), embedder, progress)
+    typer.echo(f"EMBEDDED   {count} chunk(s) of {config.id} with {embedder.model_name}")
+
+
 if __name__ == "__main__":
     app()

@@ -136,6 +136,7 @@ class Evidence(Contract):
     chunk_id: UUID
     document_version_id: UUID
     document_title: str
+    version_label: str
     section_path: list[SectionRef] = Field(description="Outermost level first.")
     text: str
     page_start: int | None = None
