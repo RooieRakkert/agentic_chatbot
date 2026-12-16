@@ -10,3 +10,4 @@ decision; supersede rather than rewrite an accepted ADR.
 | [002](002-postgres-pgvector.md) | PostgreSQL + pgvector as the single store | Accepted |
 | [010](010-compose-boundary.md) | Docker Compose and its limits | Accepted |
 | [011](011-domain-packs.md) | Domain packs and a domain-agnostic core | Accepted |
+| [014](014-pdf-parser.md) | PyMuPDF as the default PDF parser | Accepted |

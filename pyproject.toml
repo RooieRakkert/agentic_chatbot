@@ -9,6 +9,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pydantic>=2",
     "pydantic-settings>=2",
+    "pymupdf>=2.2",
     "pyyaml>=6",
     "sqlalchemy>=2",
     "typer>=0.12",
@@ -44,6 +45,11 @@ strict = true
 plugins = ["pydantic.mypy"]
 packages = ["knowledge_platform"]
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+# PyMuPDF ships partial type hints; only this module calls it.
+module = "knowledge_platform.ingestion.parsers.pdf"
+disallow_untyped_calls = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

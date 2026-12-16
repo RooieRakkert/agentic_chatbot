@@ -13,11 +13,23 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, mod
 # Lowercase, starts with a letter or underscore. Used in folder names and DB keys.
 DOMAIN_ID_PATTERN = r"^[a-z_][a-z0-9_]*$"
 
+# Section levels the core adds itself; a domain's hierarchy may not use these names.
+PREAMBLE_LEVEL = "preamble"  # text before the first heading
+TABLE_LEVEL = "table"  # a table, kept as its own section
+RESERVED_LEVELS = frozenset({PREAMBLE_LEVEL, TABLE_LEVEL})
+
 
 class StrictModel(BaseModel):
     """Base for config models: unknown keys are errors, so typos in YAML don't pass silently."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+def _check_regex(value: str) -> re.Pattern[str]:
+    try:
+        return re.compile(value)
+    except re.error as exc:
+        raise ValueError(f"{value!r} is not a valid regular expression: {exc}") from exc
 
 
 class HierarchyLevel(StrictModel):
@@ -29,17 +41,46 @@ class HierarchyLevel(StrictModel):
         description="Regex matching a heading line of this level. "
         "Named group `label` captures the identifier, optional group `title` the title."
     )
+    title_on_next_line: bool = Field(
+        default=False,
+        description="If the heading line has no title, use the next line as the title.",
+    )
+    depth: int | None = Field(
+        default=None,
+        ge=0,
+        description="Nesting depth. Defaults to the position in the list; set it when two "
+        "levels are siblings (e.g. chapters and appendices both at depth 0).",
+    )
 
     @field_validator("heading_pattern")
     @classmethod
     def _pattern_compiles(cls, value: str) -> str:
-        try:
-            compiled = re.compile(value)
-        except re.error as exc:
-            raise ValueError(f"not a valid regular expression: {exc}") from exc
-        if "label" not in compiled.groupindex:
+        if "label" not in _check_regex(value).groupindex:
             raise ValueError("must contain a named group `(?P<label>...)`")
         return value
+
+
+class PageRange(StrictModel):
+    """Inclusive 1-based page range. Written as `3` or `"1-9"` in YAML."""
+
+    first: int = Field(ge=1)
+    last: int = Field(ge=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _from_text(cls, value: object) -> object:
+        if isinstance(value, int):
+            return {"first": value, "last": value}
+        if isinstance(value, str):
+            first, _, last = value.partition("-")
+            return {"first": first.strip(), "last": (last or first).strip()}
+        return value
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.last < self.first:
+            raise ValueError("last page must not be before first page")
+        return self
 
 
 class SourceSpec(StrictModel):
@@ -59,6 +100,19 @@ class SourceSpec(StrictModel):
         description="File shipped inside the domain pack, relative to its folder. "
         "Used instead of downloading (tests, or sources fetched by hand).",
     )
+    download_url: HttpUrl | None = Field(
+        default=None, description="Direct file URL. Must be on the same host as `url`."
+    )
+    sha256: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-f]{64}$",
+        description="Pinned checksum. A file that differs is quarantined, never ingested: "
+        "a changed document gets a new source entry, which becomes a new version.",
+    )
+    skip_pages: list[PageRange] = Field(
+        default_factory=list,
+        description="Pages left out of structure extraction, e.g. cover and table of contents.",
+    )
     version_label: str
     valid_from: date
     valid_until: date | None = Field(
@@ -67,10 +121,44 @@ class SourceSpec(StrictModel):
     licence_note: str = ""
 
     @model_validator(mode="after")
-    def _dates_in_order(self) -> Self:
+    def _consistent(self) -> Self:
         if self.valid_until is not None and self.valid_until < self.valid_from:
             raise ValueError("valid_until must not be before valid_from")
+        if self.path is None and self.download_url is None:
+            raise ValueError("needs `path` (a file in the pack) or `download_url`")
+        if self.download_url is not None and self.download_url.host != self.url.host:
+            raise ValueError("download_url must be on the same host as url")
         return self
+
+    def is_skipped(self, page: int) -> bool:
+        return any(pages.first <= page <= pages.last for pages in self.skip_pages)
+
+
+class NormalisationConfig(StrictModel):
+    drop_line_patterns: list[str] = Field(
+        default_factory=list,
+        description="Regexes for lines to remove everywhere, e.g. running headers and footers.",
+    )
+
+    @field_validator("drop_line_patterns")
+    @classmethod
+    def _patterns_compile(cls, values: list[str]) -> list[str]:
+        for value in values:
+            _check_regex(value)
+        return values
+
+
+class ChunkingConfig(StrictModel):
+    """Structural chunking: retrieve small child chunks, expand them to their parent."""
+
+    parent_level: str | None = Field(
+        default=None, description="Level whose full text forms a parent chunk (None = none)."
+    )
+    child_level: str | None = Field(
+        default=None, description="Level whose sections form child chunks (None = deepest)."
+    )
+    max_child_tokens: int = Field(default=400, ge=50)
+    max_parent_tokens: int = Field(default=2000, ge=50)
 
 
 class DomainConfig(StrictModel):
@@ -88,15 +176,42 @@ class DomainConfig(StrictModel):
         min_length=1, description="Structure levels, outermost first."
     )
     parser: str = Field(description="Name of a registered DocumentParser plugin.")
+    normalisation: NormalisationConfig = Field(default_factory=NormalisationConfig)
+    chunking: ChunkingConfig = Field(default_factory=ChunkingConfig)
+    preamble_display_name: str = "Preamble"
+    table_display_name: str = "Table"
     enabled_tools: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def _names_unique(self) -> Self:
+    def _names_valid(self) -> Self:
+        level_names = [level.name for level in self.hierarchy]
         for what, names in (
-            ("hierarchy level name", [level.name for level in self.hierarchy]),
+            ("hierarchy level name", level_names),
             ("source id", [source.id for source in self.sources]),
         ):
             duplicates = sorted({n for n in names if names.count(n) > 1})
             if duplicates:
                 raise ValueError(f"duplicate {what}(s): {', '.join(duplicates)}")
+        reserved = sorted(RESERVED_LEVELS & set(level_names))
+        if reserved:
+            raise ValueError(f"level name(s) reserved by the core: {', '.join(reserved)}")
+        for field in ("parent_level", "child_level"):
+            name = getattr(self.chunking, field)
+            if name is not None and name not in level_names:
+                raise ValueError(f"chunking.{field} '{name}' is not a hierarchy level")
         return self
+
+    def depth(self, level_name: str) -> int:
+        """Nesting depth of a hierarchy level (0 = outermost)."""
+        for index, level in enumerate(self.hierarchy):
+            if level.name == level_name:
+                return index if level.depth is None else level.depth
+        raise KeyError(level_name)
+
+    def display_name(self, level_name: str) -> str:
+        """Human name of a section level, including the core's reserved levels."""
+        if level_name == PREAMBLE_LEVEL:
+            return self.preamble_display_name
+        if level_name == TABLE_LEVEL:
+            return self.table_display_name
+        return next(lvl.display_name for lvl in self.hierarchy if lvl.name == level_name)

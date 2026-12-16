@@ -13,30 +13,46 @@ from knowledge_platform.contracts.chat import (
 )
 from knowledge_platform.contracts.documents import (
     Chunk,
+    ChunkRole,
     Document,
     DocumentVersion,
     Evidence,
+    IngestionReport,
     ParsedDocument,
+    ParsedElement,
     ParsedPage,
     Section,
     SectionRef,
 )
-from knowledge_platform.contracts.domain import DomainConfig, HierarchyLevel, SourceSpec
+from knowledge_platform.contracts.domain import (
+    PREAMBLE_LEVEL,
+    TABLE_LEVEL,
+    ChunkingConfig,
+    DomainConfig,
+    HierarchyLevel,
+    NormalisationConfig,
+    PageRange,
+    SourceSpec,
+)
 from knowledge_platform.contracts.protocols import (
     BlobStore,
     DocumentParser,
     Embedder,
+    InvalidSourceError,
     LLMClient,
     Message,
-    StructureExtractor,
 )
 
 __all__ = [
+    "PREAMBLE_LEVEL",
+    "TABLE_LEVEL",
     "BlobStore",
     "ChatRequest",
     "ChatResponse",
     "ChatStatus",
     "Chunk",
+    "ChunkRole",
+    "ChunkingConfig",
     "Citation",
     "Document",
     "DocumentParser",
@@ -45,13 +61,17 @@ __all__ = [
     "Embedder",
     "Evidence",
     "HierarchyLevel",
+    "IngestionReport",
+    "InvalidSourceError",
     "LLMClient",
     "Message",
+    "NormalisationConfig",
+    "PageRange",
     "ParsedDocument",
+    "ParsedElement",
     "ParsedPage",
     "ResponseDetail",
     "Section",
     "SectionRef",
     "SourceSpec",
-    "StructureExtractor",
 ]

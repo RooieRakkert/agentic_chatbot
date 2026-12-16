@@ -17,6 +17,7 @@ sources:
     document: doc
     title: Test doc
     url: https://example.org/doc
+    download_url: https://example.org/doc.txt
     version_label: "1"
     valid_from: 2024-01-01
 hierarchy:
@@ -69,8 +70,21 @@ def test_valid_pack_loads(tmp_path: Path) -> None:
         (lambda y: y.replace("(?P<label>\\d+)", "\\d+"), "named group `(?P<label>...)`"),
         (lambda y: y.replace("(?P<label>\\d+)", "(?P<label>[)"), "not a valid regular expression"),
         (lambda y: y.replace("parser:", DUPLICATE_LEVEL + "parser:"), "duplicate hierarchy level"),
+        (lambda y: y.replace("name: part", "name: table"), "reserved by the core: table"),
+        (lambda y: y + "chunking: {child_level: rule}\n", "chunking.child_level 'rule'"),
+        (lambda y: y + "normalisation: {drop_line_patterns: ['[']}\n", "not a valid regular"),
     ],
-    ids=["bad-date", "missing-field", "unknown-field", "no-label-group", "bad-regex", "dup-level"],
+    ids=[
+        "bad-date",
+        "missing-field",
+        "unknown-field",
+        "no-label-group",
+        "bad-regex",
+        "dup-level",
+        "reserved-level",
+        "unknown-chunk-level",
+        "bad-drop-pattern",
+    ],
 )
 def test_invalid_pack_gives_readable_error(
     edit: Callable[[str], str], expected_message: str, tmp_path: Path

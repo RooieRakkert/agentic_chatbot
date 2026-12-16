@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://kp:kp@localhost:5432/knowledge_platform"
     domains_dir: Path = Path("domains")
     blob_dir: Path = Path("data/blobs")
+    report_dir: Path = Path("data/reports")
+    max_source_bytes: int = 100 * 1024 * 1024
+    download_timeout_seconds: float = 60.0
     log_level: str = "INFO"
 
 

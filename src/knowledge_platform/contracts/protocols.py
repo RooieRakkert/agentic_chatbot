@@ -5,31 +5,25 @@ and selected per domain in domain.yaml.
 """
 
 from collections.abc import Sequence
-from pathlib import Path
 from typing import Literal, Protocol, TypedDict
 
-from knowledge_platform.contracts.documents import DocumentVersion, ParsedDocument, Section
-from knowledge_platform.contracts.domain import HierarchyLevel
+from knowledge_platform.contracts.documents import ParsedDocument
+
+
+class InvalidSourceError(ValueError):
+    """The source file is malformed or not of the type the parser handles."""
 
 
 class DocumentParser(Protocol):
-    """Turns a source file into page text (PDF, HTML, ...)."""
+    """Turns a source file into pages of text blocks and tables (PDF, HTML, ...).
+
+    Raises InvalidSourceError for files it cannot read.
+    """
 
     name: str
     version: str
 
-    def parse(self, path: Path) -> ParsedDocument: ...
-
-
-class StructureExtractor(Protocol):
-    """Finds the section tree in parsed text, using the domain's hierarchy levels."""
-
-    def extract(
-        self,
-        document: ParsedDocument,
-        version: DocumentVersion,
-        hierarchy: Sequence[HierarchyLevel],
-    ) -> list[Section]: ...
+    def parse(self, data: bytes) -> ParsedDocument: ...
 
 
 class Embedder(Protocol):

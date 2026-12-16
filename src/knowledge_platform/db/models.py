@@ -131,7 +131,10 @@ class Section(Base):
 
 class Chunk(Base):
     __tablename__ = "chunks"
-    __table_args__ = (Index("ix_chunks_domain_version", "domain_id", "document_version_id"),)
+    __table_args__ = (
+        Index("ix_chunks_domain_version", "domain_id", "document_version_id"),
+        CheckConstraint("role IN ('child', 'parent')", name="role"),
+    )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     section_id: Mapped[uuid.UUID] = mapped_column(
@@ -145,6 +148,8 @@ class Chunk(Base):
     parent_chunk_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("chunks.id", ondelete="CASCADE")
     )
+    # 'child' chunks are searched; 'parent' chunks are the context a child expands to.
+    role: Mapped[str] = mapped_column(String(16), server_default="child")
     text: Mapped[str] = mapped_column(Text)
     page_start: Mapped[int | None] = mapped_column(Integer)
     page_end: Mapped[int | None] = mapped_column(Integer)

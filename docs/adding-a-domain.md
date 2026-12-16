@@ -20,9 +20,12 @@ The schema is `knowledge_platform.contracts.DomainConfig`. Unknown keys are erro
 | `id`, `name`, `language`, `description` | Identity. `language` is an ISO 639-1 code |
 | `scope`, `out_of_scope` | What the assistant may and may not answer; used in prompts and abstention |
 | `disclaimer` | Shown with answers |
-| `sources` | Manifest: one entry per document **version** (`id`, `document`, `title`, `url`, `version_label`, `valid_from`, optional `valid_until` (inclusive) and `path` for a file shipped in the pack, `licence_note`). Entries with the same `document` are versions of one document |
-| `hierarchy` | Structure levels, outermost first. Each has `name`, `display_name` and a `heading_pattern` regex with a named group `label` (and optional `title`) |
-| `parser` | Name of a registered document parser plugin (from Phase 1) |
+| `sources` | Manifest: one entry per document **version** (`id`, `document`, `title`, `url`, `version_label`, `valid_from`, optional `valid_until` (inclusive), `licence_note`). Give either `path` (file shipped in the pack) or `download_url` (same host as `url`). Pin `sha256` once you have checked the file: a changed file is then quarantined instead of ingested. `skip_pages` (e.g. `["1-9"]`) leaves out cover and table of contents. Entries with the same `document` are versions of one document |
+| `hierarchy` | Structure levels, outermost first. Each has `name`, `display_name` and a `heading_pattern` regex with a named group `label` (and optional `title`). `title_on_next_line: true` when titles are printed under the heading; `depth` when two levels are siblings (e.g. chapters and appendices both at depth 0). `preamble` and `table` are reserved names |
+| `parser` | Registered document parser: `pdf` (PyMuPDF) or `text` (UTF-8, Markdown tables) |
+| `normalisation.drop_line_patterns` | Regexes for running headers/footers to remove |
+| `chunking` | `parent_level` (whole sections used as expansion context), `child_level` (retrieval unit, default the deepest level), token budgets |
+| `preamble_display_name`, `table_display_name` | How the core's own section types are named in citations |
 | `enabled_tools` | Agent tools this domain may use (from Phase 5) |
 
 ## 3. Validate
@@ -32,8 +35,18 @@ uv run kp domains validate <domain_id>
 Errors name the file, the field and the problem, e.g.
 `sources.0.valid_from: Input should be a valid date`.
 
+## 4. Ingest and review the QA report
+```bash
+docker compose up -d --wait && uv run alembic upgrade head
+uv run kp ingest --domain <domain_id>
+```
+Open `data/reports/<domain_id>/<source_id>.md`. Every page must be either skipped by config,
+empty after cleanup, or covered by sections. Duplicate labels and numbering gaps usually
+mean a heading pattern is too loose (a numbered list looks like a heading) or too strict (a
+heading is missed). Tune `domain.yaml` and re-run with `--force` until the report looks right.
+Re-running is always safe: section and chunk IDs are deterministic.
+
 ## Later steps (added by their phase)
-- Phase 1: `ingest --domain <id>` and the ingestion QA report.
 - Phase 2: prompt fragments in `prompts/`.
 - Phase 3: gold dataset in `evals/` and running evaluations.
 - Phase 4: `vocabulary.yaml` (synonyms, abbreviations).

@@ -41,3 +41,9 @@ hierarchy:
 
 parser: text
 enabled_tools: []
+
+# Different shape from the real domain on purpose: parents are whole parts.
+chunking:
+  parent_level: part
+  child_level: rule
+  max_child_tokens: 60

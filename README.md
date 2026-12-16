@@ -38,6 +38,7 @@ uv run kp domains validate
 | `make typecheck` | mypy (strict) on `src/` |
 | `make check` | Everything CI runs |
 | `uv run kp --help` | Command line (`kp domains list`, `kp domains validate`) |
+| `uv run kp ingest --domain <id>` | Ingest a domain's sources; QA report in `data/reports/<id>/` (`--force` to redo unchanged sources) |
 
 ## Layout
 
@@ -46,14 +47,16 @@ src/knowledge_platform/
 ├── contracts/   # Pydantic models + Protocols every component codes against
 ├── config/      # settings (env vars with KP_ prefix)
 ├── domains/     # domain-pack loader + plugin registry (no domain content!)
-├── db/          # SQLAlchemy models + Alembic migrations
+├── db/          # SQLAlchemy models, repositories, Alembic migrations
+├── ingestion/   # acquire -> validate -> parse -> normalise -> structure -> chunk -> store
+├── storage/     # blob store for original source files
 └── cli.py       # `kp` command
 domains/         # domain packs: one folder per domain (content, not code)
 tests/           # unit/ and integration/ (disposable test database)
 docs/            # ADRs, scope, guides
 ```
 
-More packages (ingestion, retrieval, generation, agent, api, frontend) arrive phase by phase.
+More packages (retrieval, generation, agent, api, frontend) arrive phase by phase.
 
 ## Ground rules
 

@@ -31,8 +31,13 @@ sources:
   - id: cao_2025_2027
     document: cao_ziekenhuizen
     title: CAO Ziekenhuizen 2025-2027
-    # Canonical NVZ page. The exact PDF URL + checksum are pinned by the curator in Phase 1.
     url: https://cao-ziekenhuizen.nl/downloads
+    # Pinned 2026-12-16: publication 2025-002 ("versie 2025-002 LR"), 146 pages.
+    download_url: https://cao-ziekenhuizen.nl/sites/default/files/2025-10/NVZ%20cao%202025-2027%20versie%202025-002%20LR.pdf
+    sha256: ed9a4490ceeee5547e3d93c96a70509c4ac2d5d1930a81d75c87a1e2d5c34ad2
+    # Cover, colophon and table of contents; the keyword index (Bijlage L) only repeats
+    # headings with page numbers and would pollute retrieval.
+    skip_pages: ["1-9", "128-133"]
     version_label: "2025-2027"
     valid_from: 2025-02-01
     valid_until: 2027-01-31
@@ -40,18 +45,42 @@ sources:
       Publicly available from NVZ. Public availability is not a redistribution licence:
       do not commit or republish the PDF; keep attribution. See docs/scope.md.
 
-# Outermost first. Patterns are a first guess, to be tuned on the real PDF in Phase 1.
+# Outermost first. Tuned on the 2025-2027 PDF (Phase 1). Headings are on their own line;
+# most titles are on the next line. Appendices (Bijlage A-M) sit at chapter depth.
 hierarchy:
   - name: chapter
     display_name: Hoofdstuk
     heading_pattern: '^Hoofdstuk\s+(?P<label>\d+)\s*(?P<title>.*)$'
+    title_on_next_line: true
+  - name: appendix
+    display_name: Bijlage
+    heading_pattern: '^Bijlage\s+(?P<label>[A-Z])\s*(?P<title>.*)$'
+    title_on_next_line: true
+    depth: 0
+  - name: subchapter
+    display_name: Paragraaf
+    heading_pattern: '^(?P<label>\d+\.\d+)$'
+    title_on_next_line: true
   - name: article
     display_name: Artikel
-    heading_pattern: '^Artikel\s+(?P<label>\d+\.\d+[a-z]?)\s*(?P<title>.*)$'
+    heading_pattern: '^Artikel\s+(?P<label>\d+(?:\.\d+)+[a-z]?)\.?$'
+    title_on_next_line: true
   - name: paragraph
     display_name: Lid
-    heading_pattern: '^Lid\s+(?P<label>\d+[a-z]?)\b\s*(?P<title>.*)$'
+    heading_pattern: '^(?P<label>\d{1,2})\.$'
 
-# Generic plugin names, registered in core from Phase 1 onward.
+preamble_display_name: Inleiding
+table_display_name: Tabel
+
+normalisation:
+  drop_line_patterns:
+    # Running headers: "Cao Ziekenhuizen 2025-2027 / 25" and "26 / Cao Ziekenhuizen 2025-2027"
+    - '^(\d+ / )?Cao Ziekenhuizen \d{4}-\d{4}( / \d+)?$'
+
+# Retrieve per lid, expand to the whole article.
+chunking:
+  parent_level: article
+  child_level: paragraph
+
 parser: pdf
 enabled_tools: []

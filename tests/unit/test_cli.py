@@ -1,3 +1,4 @@
+import shutil
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -48,3 +49,16 @@ def test_list_domains(use_domains_dir: Callable[[Path], None], domains_dir: Path
     result = runner.invoke(app, ["domains", "list"])
     assert result.exit_code == 0
     assert "cao_ziekenhuizen" in result.output
+
+
+def test_validate_rejects_unknown_parser(
+    use_domains_dir: Callable[[Path], None], domains_dir: Path, tmp_path: Path
+) -> None:
+    pack = tmp_path / "_fixture"
+    shutil.copytree(domains_dir / "_fixture", pack)
+    config = pack / "domain.yaml"
+    config.write_text(config.read_text().replace("parser: text", "parser: docx"))
+    use_domains_dir(tmp_path)
+    result = runner.invoke(app, ["domains", "validate"])
+    assert result.exit_code == 1
+    assert "unknown parser 'docx'" in result.output

@@ -9,6 +9,8 @@ Vocabulary (domain-agnostic, PLAN rule R1):
 """
 
 from datetime import date, datetime
+from enum import StrEnum
+from typing import Literal
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
@@ -23,9 +25,21 @@ class Contract(BaseModel):
 # --- Parser output ---------------------------------------------------------------
 
 
+class ParsedElement(Contract):
+    """A block of text or a table, in reading order."""
+
+    kind: Literal["text", "table"]
+    text: str = Field(description="The text; for a table, a Markdown rendering of `rows`.")
+    rows: list[list[str]] | None = Field(default=None, description="Table cells, header first.")
+
+
 class ParsedPage(Contract):
     number: int = Field(ge=1, description="1-based page number in the source file.")
-    text: str
+    elements: list[ParsedElement]
+
+    @property
+    def char_count(self) -> int:
+        return sum(len(element.text.strip()) for element in self.elements)
 
 
 class ParsedDocument(Contract):
@@ -79,9 +93,15 @@ class Section(Contract):
     normalised_text: str = ""
 
 
+class ChunkRole(StrEnum):
+    CHILD = "child"  # searched by retrieval
+    PARENT = "parent"  # not searched; the larger context a child expands to
+
+
 class Chunk(Contract):
     id: UUID = Field(default_factory=uuid4)
     section_id: UUID
+    role: ChunkRole = ChunkRole.CHILD
     # Denormalised from the section so retrieval can filter without joins.
     domain_id: str
     document_version_id: UUID
@@ -89,7 +109,7 @@ class Chunk(Contract):
     text: str
     page_start: int | None = None
     page_end: int | None = None
-    token_count: int | None = None
+    token_count: int | None = Field(default=None, description="Approximate (chars / 4).")
     content_hash: str
 
 
@@ -103,6 +123,10 @@ class SectionRef(Contract):
     display_name: str
     label: str | None = None
     title: str | None = None
+
+    def __str__(self) -> str:
+        """E.g. 'Article 4.3 Overtime'."""
+        return " ".join(part for part in (self.display_name, self.label, self.title) if part)
 
 
 class Evidence(Contract):
@@ -118,3 +142,35 @@ class Evidence(Contract):
     page_end: int | None = None
     source_url: HttpUrl
     score: float
+
+
+# --- Ingestion QA ------------------------------------------------------------------
+
+
+class IngestionReport(Contract):
+    """What one ingestion of one source produced, and what looks wrong (blueprint §8.10)."""
+
+    domain_id: str
+    source_id: str
+    version_label: str
+    sha256: str
+    parser: str
+    status: Literal["ingested", "unchanged"]
+    page_count: int
+    skipped_pages: list[int] = Field(default_factory=list)
+    empty_pages: list[int] = Field(
+        default_factory=list,
+        description="Kept pages with no content after cleanup (blank, or only headers).",
+    )
+    low_text_pages: list[int] = Field(
+        default_factory=list,
+        description="Kept pages with almost no extractable text: possibly scans needing OCR.",
+    )
+    sections_per_level: dict[str, int] = Field(default_factory=dict)
+    chunks_per_role: dict[str, int] = Field(default_factory=dict)
+    duplicate_labels: list[str] = Field(
+        default_factory=list, description="Same level + label twice under one parent."
+    )
+    numbering_gaps: list[str] = Field(default_factory=list)
+    empty_sections: list[str] = Field(default_factory=list)
+    table_count: int = 0
