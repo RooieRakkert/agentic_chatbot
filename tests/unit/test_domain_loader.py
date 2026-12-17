@@ -47,7 +47,7 @@ SOURCE_START = "    valid_from: 2024-01-01\n"
 
 def test_shipped_packs_are_valid(domains_dir: Path) -> None:
     configs = [load_domain(d) for d in discover_domain_dirs(domains_dir)]
-    assert {c.id for c in configs} >= {"cao_ziekenhuizen", "_fixture"}
+    assert {c.id for c in configs} >= {"cao_ziekenhuizen", "geneesmiddelenreclame", "_fixture"}
 
 
 def test_fixture_differs_structurally_from_real_domain(domains_dir: Path) -> None:

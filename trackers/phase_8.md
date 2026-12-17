@@ -19,16 +19,16 @@
 
 ## Workstream B — Second domain  *(owns: `domains/<new_id>/`)*
 
-- [ ] P8.B.1 Choose the domain (blueprint suggests Dutch legislation; a scoped slice, e.g. Arbeidstijdenwet) — your decision
-- [ ] P8.B.2 Write `domain.yaml`, vocabulary, prompts fragments, scope/disclaimer
-- [ ] P8.B.3 If a new parser type is needed (e.g. XML/HTML), add it as a generic plugin in a separate PR
-- [ ] P8.B.4 Ingest, embed, small eval dataset (20+ cases), eval report
-- [ ] P8.B.5 Chat with it in the UI via the domain selector
+- [x] P8.B.1 Choose the domain — Bouke chose the Gedragscode Geneesmiddelenreclame (CGR, 1 July 2026) on 2026-12-17
+- [x] P8.B.2 Write `domain.yaml`, vocabulary, prompts fragments, scope/disclaimer
+- [x] P8.B.3 If a new parser type is needed (e.g. XML/HTML), add it as a generic plugin in a separate PR — no new parser; the PDF parser gained a generic margin-note layout, committed separately (ADR-017)
+- [x] P8.B.4 Ingest, embed, small eval dataset (20+ cases), eval report — 49 cases; dev agent run 2026-12-17: behaviour 0.90, judged facts 0.87, unsupported claims 0.06
+- [x] P8.B.5 Chat with it in the UI via the domain selector — both domains listed by the API and answering side by side; load test 16/16
 
 ## Workstream C — Documentation & retro  *(owns: `docs/`)*
 
-- [ ] P8.C.1 Finalise `docs/adding-a-domain.md` from what actually happened
-- [ ] P8.C.2 List every core change the second domain needed and why → feeds back into the plugin design
+- [x] P8.C.1 Finalise `docs/adding-a-domain.md` from what actually happened
+- [x] P8.C.2 List every core change the second domain needed and why → [ADR-017](../docs/adr/017-second-domain.md)
 - [ ] P8.C.3 Update README "known limitations"
 
 ---
@@ -38,5 +38,5 @@
 - [ ] A date-specific question retrieves the version effective on that date
 - [ ] Historical and current provisions are never silently mixed
 - [ ] A document version can be ingested and rolled back independently
-- [ ] The second domain works end-to-end with zero domain-specific code in `src/`
+- [x] The second domain works end-to-end with zero domain-specific code in `src/`
 - [ ] **Extensibility checkpoint** ticked

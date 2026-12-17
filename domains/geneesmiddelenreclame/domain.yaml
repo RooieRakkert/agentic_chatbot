@@ -1,0 +1,135 @@
+# Domain pack: Gedragscode Geneesmiddelenreclame (CGR, the Dutch self-regulation code for
+# advertising prescription medicines and for financial relations between pharmaceutical
+# companies and healthcare professionals). Schema: knowledge_platform.contracts.DomainConfig.
+
+id: geneesmiddelenreclame
+name: Gedragscode Geneesmiddelenreclame
+language: nl
+description: >
+  Vragen over de Gedragscode Geneesmiddelenreclame van de Stichting Code Geneesmiddelenreclame
+  (CGR), versie 1 juli 2026, en het Reglement Naleving geneesmiddelenreclame: reclame voor
+  receptgeneesmiddelen, gunstbetoon, gastvrijheid, sponsoring, dienstverlening en transparantie
+  in de omgang tussen farmaceutische bedrijven en zorgprofessionals.
+
+scope:
+  - Bepalingen en toelichtingen uit de Gedragscode Geneesmiddelenreclame (versie 1 juli 2026),
+    inclusief de bijlagen
+  - Het Reglement Naleving geneesmiddelenreclame (Keuringsraad, Codecommissie, Commissie van
+    Beroep, procedures)
+  - Uitleg in begrijpelijk Nederlands met bronverwijzing naar het artikel
+
+out_of_scope:
+  - Publieksreclame voor zelfzorggeneesmiddelen (Code Publieksreclame voor Geneesmiddelen)
+  - Gedragscode Medische Hulpmiddelen en reclame voor medische hulpmiddelen
+  - Uitspraken van de Codecommissie en adviezen van de Keuringsraad in individuele zaken
+  - Wetsteksten zelf (Geneesmiddelenwet, beleidsregels) voor zover niet in de Gedragscode
+  - Medisch advies over het gebruik van geneesmiddelen
+  - Een bindend oordeel of een concrete uiting of activiteit is toegestaan
+
+disclaimer: >
+  Dit antwoord is gebaseerd op de geïndexeerde versie van de Gedragscode
+  Geneesmiddelenreclame (1 juli 2026) en is geen juridisch advies. Of een concrete uiting of
+  activiteit is toegestaan hangt af van alle omstandigheden; de Keuringsraad kan daarover
+  vooraf adviseren.
+
+abstention_message: >
+  Ik kan deze vraag niet beantwoorden op basis van de Gedragscode Geneesmiddelenreclame en
+  het Reglement Naleving. Raadpleeg bij twijfel je compliance-afdeling of de Keuringsraad.
+
+sources:
+  - id: gedragscode_2026_07
+    document: gedragscode
+    title: Gedragscode Geneesmiddelenreclame
+    url: https://cgr.nl/gedragscode/
+    # Pinned 2026-12-17: "Versie 1 juli 2026", 120 pages: the code (pages 3-99, with three
+    # appendices) followed by the Reglement Naleving (pages 100-120, the next source).
+    download_url: https://cgr.nl/wp-content/uploads/2026/07/20260701-Bundel-Gedragscode-lopende-tekst.pdf
+    sha256: 62ee3c94ec8f68d7f4d7ba6b3173a6db629ce2e567ffb280923681a093621e3a
+    skip_pages: ["1-2", "100-120"]  # cover, table of contents; the Reglement
+    version_label: "1 juli 2026"
+    valid_from: 2026-07-01
+    licence_note: >
+      Publicly available from the CGR. Public availability is not a redistribution licence:
+      do not commit or republish the PDF; keep attribution.
+    # Article captions and numbers stand in the left margin, the text to the right of them.
+    layout:
+      margin_notes_before_x: 205
+
+  - id: reglement_2026_07
+    document: reglement_naleving
+    title: Reglement Naleving geneesmiddelenreclame
+    url: https://cgr.nl/gedragscode/
+    download_url: https://cgr.nl/wp-content/uploads/2026/07/20260701-Bundel-Gedragscode-lopende-tekst.pdf
+    sha256: 62ee3c94ec8f68d7f4d7ba6b3173a6db629ce2e567ffb280923681a093621e3a
+    skip_pages: ["1-99"]
+    version_label: "1 juli 2026"
+    valid_from: 2026-07-01
+    licence_note: >
+      Publicly available from the CGR, in the same file as the code.
+    layout:
+      margin_notes_before_x: 240
+    # Plain numbered headings: "1." chapter, "2.1" paragraph, "2.1.1" article.
+    heading_patterns:
+      chapter: '^(?P<label>\d+)\.$'
+      paragraph: '^(?P<label>\d+\.\d+)$'
+      article: '^(?P<label>\d+\.\d+\.\d+)$'
+      appendix: null
+
+# Outermost first. Captions in the margin become the article titles (the line after the number).
+hierarchy:
+  - name: chapter
+    display_name: Hoofdstuk
+    heading_pattern: '^Hoofdstuk\s+(?P<label>[IVX]+)\s*[–-]\s*(?P<title>.+)$'
+    title_on_next_line: true
+  - name: appendix
+    display_name: Bijlage bij artikel
+    heading_pattern: '^Bijlage bij artikel\s+(?P<label>\d+(?:\.\d+)+)\s*[–-]\s*(?P<title>.+)$'
+    depth: 0
+  # Chapters V-VII have paragraphs ("§ 5.1"; the PDF drops the § once, at 5.3); chapters
+  # I-IV and VIII have two-level article numbers instead.
+  - name: paragraph
+    display_name: Paragraaf
+    heading_pattern: '^(?:§\s*)?(?P<label>[5-7]\.\d+)$'
+    title_on_next_line: true
+  - name: article
+    display_name: Artikel
+    heading_pattern: '^(?P<label>[1-48]\.\d+|\d+\.\d+\.\d+(?:\.\d+)*)$'
+    title_on_next_line: true
+    title_in_margin: true  # the caption left of the number; not every article has one
+  - name: explanation
+    display_name: Toelichting
+    heading_pattern: '^Toelichting(?P<label>)$'
+
+parser: pdf
+
+normalisation:
+  drop_line_patterns:
+    - '^\d{1,3}$'  # page numbers
+
+# Search the rule and its explanation separately, show the model the whole article.
+chunking:
+  parent_level: article
+  child_level: explanation
+  max_parent_tokens: 2500
+
+retrieval:
+  text_search_config: dutch
+  parent_context: true
+
+references:
+  - level: article
+    pattern: '(?i)\bart(?:ikel|\.)?\s*(?P<label>\d+(?:\.\d+)+)'
+
+preamble_display_name: Inleiding
+table_display_name: Tabel
+
+intents: [question, section_lookup, comparison, handoff, out_of_scope]
+enabled_tools:
+  - search_knowledge
+  - get_section
+  - compare_sections
+  - get_applicable_version
+  - request_human_review
+handoff_message: >
+  Je vraag is doorgegeven aan een medewerker van de compliance-afdeling. Je krijgt zo snel
+  mogelijk antwoord.

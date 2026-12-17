@@ -1,0 +1,36 @@
+# Everyday words <-> terms of the Gedragscode, for full-text search (schema: contracts.Vocabulary).
+# A question containing any term of a group also searches for the other terms; the question's
+# own words always stay. Terms match as whole words, case-insensitively.
+# Drafted by Claude on 2026-12-17 from the 1 July 2026 text; not yet reviewed.
+synonyms:
+  # Parties
+  - [farmaceut, farmaceutisch bedrijf, farmaceutische bedrijven, fabrikant, farmabedrijf, vergunninghouder, vergunninghouders]
+  - [arts, artsen, huisarts, specialist, apotheker, voorschrijver, zorgverlener, beroepsbeoefenaar, beroepsbeoefenaren]
+  - [patiëntenvereniging, patiëntenorganisatie, patiëntenorganisaties]
+  - [vertegenwoordiger, artsenbezoeker, artsenbezoekers, medisch vertegenwoordiger]
+  # Financial relations
+  - [cadeau, cadeautje, geschenk, geschenken, gift, premie, premies, voordeel in natura]
+  - [omkopen, beïnvloeden, gunstbetoon]
+  - [diner, etentje, lunch, hotel, overnachting, reiskosten, gastvrijheid]
+  - [golf, golfen, uitje, dagje uit, excursie, sport, ontspanning, recreatie]
+  - [congres, symposium, nascholing, cursus, bijeenkomst, bijeenkomsten, samenkomst]
+  - [beurs, productpresentatie, manifestatie, manifestaties]
+  - [sponsor, sponsoren, gesponsord, sponsoring, ondersteuning]
+  - [advieswerk, adviesraad, presentatie, spreker, consultancy, dienstverlening, dienstverleningsovereenkomst]
+  - [vergoeding, betaling, honorarium, uurtarief, tegenprestatie]
+  - [gratis proefverpakking, proefverpakking, monster, monsters]
+  - [korting, bonus, bonusleverantie, bonusleveranties, kortingen]
+  # Transparency
+  - [openbaar, register, transparantieregister, Transparantieregister Zorg, openbaarmaking]
+  # Advertising
+  - [reclame, advertentie, promotie, aanprijzing, reclame-uiting]
+  - [website, internet, internetadres, online]
+  - [sociale media, social media, LinkedIn, Instagram]
+  - [bijsluiter, SPC, samenvatting van productkenmerken]
+  - [publiek, consument, consumenten, publieksreclame]
+  # Supervision and procedures
+  - [vooraf toetsen, vooraf laten toetsen, preventieve toetsing, Keuringsraad, adviesaanvraag]
+  - [klacht, klagen, klachtenprocedure, Codecommissie]
+  - [hoger beroep, in beroep gaan, beroep instellen, Commissie van Beroep]
+  - [kosten procedure, griffiegeld, griffierecht]
+  - [melden, melding, serieus signaal, signaal]
