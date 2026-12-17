@@ -73,6 +73,8 @@ def test_valid_pack_loads(tmp_path: Path) -> None:
         (lambda y: y.replace("name: part", "name: table"), "reserved by the core: table"),
         (lambda y: y + "chunking: {child_level: rule}\n", "chunking.child_level 'rule'"),
         (lambda y: y + "normalisation: {drop_line_patterns: ['[']}\n", "not a valid regular"),
+        (lambda y: y + "retrieval: {colour: blue}\n", "colour"),
+        (lambda y: y + "retrieval: {k: many}\n", "k"),
     ],
     ids=[
         "bad-date",
@@ -84,6 +86,8 @@ def test_valid_pack_loads(tmp_path: Path) -> None:
         "reserved-level",
         "unknown-chunk-level",
         "bad-drop-pattern",
+        "unknown-retrieval-key",
+        "bad-retrieval-value",
     ],
 )
 def test_invalid_pack_gives_readable_error(
@@ -94,6 +98,16 @@ def test_invalid_pack_gives_readable_error(
         load_domain(pack)
     assert expected_message in str(excinfo.value)
     assert "domain.yaml" in str(excinfo.value)
+
+
+def test_vocabulary_file_is_loaded_and_checked(tmp_path: Path) -> None:
+    pack = write_pack(tmp_path)
+    (pack / "vocabulary.yaml").write_text("synonyms:\n  - [holiday, leave]\n")
+    assert load_domain(pack).vocabulary.synonyms == [["holiday", "leave"]]
+
+    (pack / "vocabulary.yaml").write_text("synonyms:\n  - [alone]\n")
+    with pytest.raises(DomainPackError, match="at least two terms"):
+        load_domain(pack)
 
 
 def test_id_must_match_folder(tmp_path: Path) -> None:

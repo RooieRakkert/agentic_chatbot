@@ -1,0 +1,4 @@
+retrieval:
+  mode: hybrid
+  reranker: cross_encoder
+reranker_model: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1

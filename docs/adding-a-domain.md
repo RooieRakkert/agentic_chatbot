@@ -26,7 +26,8 @@ The schema is `knowledge_platform.contracts.DomainConfig`. Unknown keys are erro
 | `normalisation.drop_line_patterns` | Regexes for running headers/footers to remove |
 | `chunking` | `parent_level` (whole sections used as expansion context), `child_level` (retrieval unit, default the deepest level), token budgets |
 | `preamble_display_name`, `table_display_name` | How the core's own section types are named in citations |
-| `references` | How users cite a section, e.g. `level: article`, `pattern: '(?i)\bart(?:ikel)?\s*(?P<label>\d+(?:\.\d+)+)'`. A match fetches that section directly, ahead of vector search |
+| `references` | How users cite a section, e.g. `level: article`, `pattern: '(?i)\bart(?:ikel)?\s*(?P<label>\d+(?:\.\d+)+)'`. A match fetches that section directly, ahead of the search results |
+| `retrieval` | Overrides of the retrieval defaults ([`RetrievalConfig`](../src/knowledge_platform/contracts/retrieval.py)), at least `text_search_config`: the Postgres language for word stemming, e.g. `dutch`, `english` |
 | `abstention_message` | What the assistant says, in the domain's language, when the sources do not answer the question |
 | `enabled_tools` | Agent tools this domain may use (from Phase 5) |
 
@@ -68,8 +69,20 @@ uv run kp eval-compare data/evals/<id>/<run1>.json data/evals/<id>/<run2>.json
 ```
 Reports land in `data/evals/<domain_id>/` ([ADR-015](adr/015-evaluation-results-as-files.md)).
 
+## 7. Vocabulary (optional, recommended)
+Users ask in everyday words; documents use formal terms. `vocabulary.yaml` next to
+`domain.yaml` lists groups of interchangeable terms, and a question containing one also
+searches for the others (lexical search only; the question's own words always count):
+```yaml
+synonyms:
+  - [bijbaan, tweede baan, nevenfunctie, nevenwerkzaamheden]
+  - [ORT, onregelmatigheidstoeslag]
+```
+Terms match as whole words. Measure each change with `kp eval`
+([ADR-004](adr/004-hybrid-retrieval.md)); `configs/experiments/` has ready-made settings for
+comparing vector, lexical, hybrid and reranked retrieval.
+
 ## Later steps (added by their phase)
-- Phase 4: `vocabulary.yaml` (synonyms, abbreviations).
 
 ## If the domain needs something new
 Don't add `if domain == ...` to core code. Build a generic plugin, register it by name, and

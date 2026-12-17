@@ -10,49 +10,61 @@
 
 ## Contract step
 
-- [ ] P4.0.1 Retrieval config model (blueprint §10.2) with defaults in `configs/retrieval.yaml` + per-domain overrides
-- [ ] P4.0.2 Each retrieval stage is a function `list[Evidence] -> list[Evidence]` or `query -> list[Evidence]`, composed by one pipeline function
-- [ ] P4.0.3 Migration: `textsearch` tsvector column + GIN index, `chunk_terms`, `cross_references`
+- [x] P4.0.1 Retrieval config model (blueprint §10.2) with defaults in `configs/retrieval.yaml` + per-domain overrides — `RetrievalConfig` (contracts) with defaults in settings (`KP_RETRIEVAL__*`) and per-domain `retrieval:` overrides in `domain.yaml`; no separate configs file
+- [x] P4.0.2 Each retrieval stage is a function `list[Evidence] -> list[Evidence]` or `query -> list[Evidence]`, composed by one pipeline function — stages in `retrieval/search.py`, `fusion.py`, `rerank.py`, `query.py`, composed by `HybridRetriever`
+- [x] ~~P4.0.3 Migration: `textsearch` tsvector column + GIN index, `chunk_terms`, `cross_references`~~ no migration: lexemes come from `to_tsvector` per query, BM25 is an in-memory index per domain (ADR-004); a stored tsvector/GIN index only when scale needs it
 
 ## Workstream A — Lexical & exact search  *(owns: `retrieval/lexical.py`, `retrieval/exact.py`)*
 
-- [ ] P4.A.1 Postgres FTS with language from domain config (`dutch` for CAO); test stemming/stop-words on CAO terms
-- [ ] P4.A.2 Exact-match path: section identifiers, defined terms, percentages/amounts/dates
-- [ ] P4.A.3 Evaluate a real BM25 alternative only if FTS underperforms (otherwise strike through)
+- [x] P4.A.1 Postgres FTS with language from domain config (`dutch` for CAO); test stemming/stop-words on CAO terms — `text_search_config: dutch` from the pack; Dutch stemming checked on CAO terms
+- [ ] P4.A.2 Exact-match path: section identifiers, defined terms, percentages/amounts/dates — identifiers done (references, Phase 2); amounts and percentages are found as BM25 tokens; a dedicated path is open until a gold case needs it
+- [x] P4.A.3 Evaluate a real BM25 alternative only if FTS underperforms (otherwise strike through) — done: `ts_rank` has no IDF and underperformed (lexical hit@1 0.21), BM25 0.68 — ADR-004
 
 ## Workstream B — Enrichment  *(owns: `ingestion/enrichment.py`, `domains/cao_ziekenhuizen/vocabulary.yaml`)*
 
-- [ ] P4.B.1 Generic vocabulary loader (synonyms, abbreviations) from domain pack
-- [ ] P4.B.2 CAO vocabulary: everyday ↔ formal terms (kerst → feestdag, extra betaald → toeslag, …)
-- [ ] P4.B.3 Numeric/date/percentage entity extraction into `chunk_terms` (provenance: extracted vs inferred)
-- [ ] P4.B.4 Cross-reference extraction ("zie artikel …") using domain identifier patterns
+- [x] P4.B.1 Generic vocabulary loader (synonyms, abbreviations) from domain pack — `vocabulary.yaml` loaded into `DomainConfig.vocabulary`, validated
+- [x] P4.B.2 CAO vocabulary: everyday ↔ formal terms (kerst → feestdag, extra betaald → toeslag, …) — 63 term groups; needs the same expert review as the gold set
+- [ ] P4.B.3 Numeric/date/percentage entity extraction into `chunk_terms` (provenance: extracted vs inferred) — deferred: no failing gold case needs it
+- [ ] P4.B.4 Cross-reference extraction ("zie artikel …") using domain identifier patterns — deferred: no failing gold case needs it
 
 ## Workstream C — Fusion, reranking, expansion  *(owns: `retrieval/fusion.py`, `retrieval/rerank.py`, `retrieval/expansion.py`)*
 
-- [ ] P4.C.1 Reciprocal Rank Fusion
-- [ ] P4.C.2 `Reranker` protocol + cross-encoder implementation (TEI or managed)
-- [ ] P4.C.3 Parent / adjacent-section expansion within token budget
-- [ ] P4.C.4 Dedup + evidence diversity rules
+- [x] P4.C.1 Reciprocal Rank Fusion
+- [x] P4.C.2 `Reranker` protocol + cross-encoder implementation (TEI or managed) — local sentence-transformers cross-encoder, off by default (CPU latency, ADR-004)
+- [ ] P4.C.3 Parent / adjacent-section expansion within token budget — deferred: parent chunks exist; measure in a full-answer experiment first
+- [x] P4.C.4 Dedup + evidence diversity rules — dedup across exact and fused results; no diversity rule yet (no measured need)
 
 ## Workstream D — Query processing  *(owns: `retrieval/query.py`)*
 
-- [ ] P4.D.1 Query expansion with domain vocabulary (original query always kept)
-- [ ] P4.D.2 Conservative LLM query rewriting behind a flag; keeps identifiers unchanged; logs original + rewrites
+- [x] P4.D.1 Query expansion with domain vocabulary (original query always kept)
+- [ ] P4.D.2 Conservative LLM query rewriting behind a flag; keeps identifiers unchanged; logs original + rewrites — deferred: vocabulary expansion closed most gaps without an extra LLM call
 
 ## Integration & experiments
 
-- [ ] P4.I.1 Wire the full hybrid pipeline behind config flags
-- [ ] P4.I.2 Experiments on validation split: vector-only, lexical-only, hybrid RRF, +rerank, +expansion, +rewriting, chunking variants (structural vs fixed window)
-- [ ] P4.I.3 Latency per stage recorded alongside quality
-- [ ] P4.I.4 Choose default config; write ADR-003 (chunking) and ADR-004 (hybrid + RRF) with the numbers
-- [ ] P4.I.5 HNSW index only if measurements show a need; compare recall before/after
+- [x] P4.I.1 Wire the full hybrid pipeline behind config flags
+- [ ] P4.I.2 Experiments on validation split: vector-only, lexical-only, hybrid RRF, +rerank, +expansion, +rewriting, chunking variants (structural vs fixed window) — done for vector / lexical / hybrid / vocabulary / two rerankers (ADR-004); chunking variants still open
+- [x] P4.I.3 Latency per stage recorded alongside quality — retrieval and answer latency p50/p95 in every report; per-stage timings in debug logs
+- [ ] P4.I.4 Choose default config; write ADR-003 (chunking) and ADR-004 (hybrid + RRF) with the numbers — default chosen and ADR-004 written; ADR-003 (chunking) waits for the chunking experiment
+- [x] ~~P4.I.5 HNSW index only if measurements show a need; compare recall before/after~~ not needed: the exact vector scan over ~1,000 chunks is part of a 120 ms retrieval
 
 ---
 
 ## Acceptance criteria
 
-- [ ] Vector-only, lexical-only and hybrid can be compared on fixed queries with one command
-- [ ] Article-number and exact-term queries behave predictably
-- [ ] Results keep complete provenance
-- [ ] The chosen default has documented metric and latency results
-- [ ] **Extensibility checkpoint** ticked
+- [x] Vector-only, lexical-only and hybrid can be compared on fixed queries with one command
+- [x] Article-number and exact-term queries behave predictably
+- [x] Results keep complete provenance
+- [x] The chosen default has documented metric and latency results
+- [x] **Extensibility checkpoint** ticked
+
+---
+
+## Notes
+
+Results and the decision: [ADR-004](../docs/adr/004-hybrid-retrieval.md). Default: hybrid
+(vector + BM25 with the domain vocabulary, RRF), no reranker. Top-8 hit rate: dev 0.909 → 0.970,
+validation 0.857 → 0.893, at 131 ms p50. The bge cross-encoder gives the best ranking (dev MRR
+0.929) but costs 4 s on CPU; turn it on when it can share the GPU.
+
+Open in this phase: chunking variants + ADR-003 (P4.I.2/I.4), parent expansion (P4.C.3),
+entity and cross-reference extraction (P4.B.3/B.4), LLM query rewriting (P4.D.2).

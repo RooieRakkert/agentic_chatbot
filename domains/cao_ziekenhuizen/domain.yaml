@@ -74,6 +74,10 @@ hierarchy:
     heading_pattern: '^(?P<label>\d{1,2})\.$'
 
 # Questions that cite an article ("artikel 6.14", "art. 7.4.1") get that article as evidence.
+# Retrieval overrides (defaults: knowledge_platform.contracts.RetrievalConfig)
+retrieval:
+  text_search_config: dutch
+
 references:
   - level: article
     pattern: '(?i)\bart(?:ikel|\.)?\s*(?P<label>\d+(?:\.\d+)+[a-z]?)'

@@ -8,6 +8,7 @@ decision; supersede rather than rewrite an accepted ADR.
 |---|---|---|
 | [001](001-modular-monolith.md) | Modular monolith | Accepted |
 | [002](002-postgres-pgvector.md) | PostgreSQL + pgvector as the single store | Accepted |
+| [004](004-hybrid-retrieval.md) | Hybrid retrieval: vector + BM25, RRF, domain vocabulary | Accepted |
 | [010](010-compose-boundary.md) | Docker Compose and its limits | Accepted |
 | [011](011-domain-packs.md) | Domain packs and a domain-agnostic core | Accepted |
 | [012](012-model-providers.md) | Local e5 embeddings, local Gemma 4 LLM (llama.cpp) | Accepted |

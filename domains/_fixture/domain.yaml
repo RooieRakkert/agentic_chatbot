@@ -45,6 +45,9 @@ references:
   - level: part
     pattern: '\bPART\s+(?P<label>[IVX]+)\b'
 
+retrieval:
+  text_search_config: english
+
 parser: text
 enabled_tools: []
 

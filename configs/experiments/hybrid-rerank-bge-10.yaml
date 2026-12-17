@@ -1,0 +1,5 @@
+retrieval:
+  mode: hybrid
+  reranker: cross_encoder
+  rerank_candidates: 10
+reranker_model: BAAI/bge-reranker-v2-m3

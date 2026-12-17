@@ -134,7 +134,8 @@ def evaluate(
     split: Annotated[str, typer.Option(help="Dataset file evals/<split>.jsonl.")] = "dev",
     mode: Annotated[str, typer.Option(help="retrieval (no LLM) or full.")] = "retrieval",
     config: Annotated[
-        Path | None, typer.Option(help="YAML of settings to override, e.g. retrieval_k: 5.")
+        Path | None,
+        typer.Option(help="YAML of settings to override, e.g. `retrieval: {mode: vector}`."),
     ] = None,
     judge: Annotated[bool, typer.Option(help="Also grade answers with the LLM judge.")] = False,
     limit: Annotated[int | None, typer.Option(help="Only the first N cases.")] = None,
@@ -145,8 +146,13 @@ def evaluate(
     import yaml
 
     if config is not None:  # overrides apply to this process only
-        for key, value in (yaml.safe_load(config.read_text(encoding="utf-8")) or {}).items():
-            os.environ[f"KP_{key.upper()}"] = str(value)
+        overrides = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+        for key, value in overrides.items():
+            if isinstance(value, dict):  # nested settings: KP_RETRIEVAL__MODE etc.
+                for sub_key, sub_value in value.items():
+                    os.environ[f"KP_{key.upper()}__{sub_key.upper()}"] = str(sub_value)
+            else:
+                os.environ[f"KP_{key.upper()}"] = str(value)
         get_settings.cache_clear()
 
     from knowledge_platform.chat.pipeline import AnswerPipeline
@@ -157,7 +163,7 @@ def evaluate(
     from knowledge_platform.evaluation.reports import write_run
     from knowledge_platform.evaluation.runner import DatasetError, load_dataset, run_eval
     from knowledge_platform.generation.llm import llms
-    from knowledge_platform.retrieval import VectorRetriever
+    from knowledge_platform.retrieval import HybridRetriever
 
     settings = get_settings()
     domain_config, domain_dir = _load(domain)
@@ -170,7 +176,7 @@ def evaluate(
     llm = llms.create(settings.llm)
     embedder = embedders.create(settings.embedder)
     embedder.embed_query("warm-up")  # load the model now, not inside the first case's latency
-    pipeline = AnswerPipeline(VectorRetriever(sessions, embedder), llm, settings)
+    pipeline = AnswerPipeline(HybridRetriever(sessions, embedder), llm, settings)
 
     def progress(done: int, total: int) -> None:
         if done % 10 == 0 or done == total:

@@ -6,9 +6,11 @@ so adding a domain is configuration work, not code work (PLAN rule R2).
 
 import re
 from datetime import date
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
+
+from knowledge_platform.contracts.retrieval import RetrievalConfig
 
 # Lowercase, starts with a letter or underscore. Used in folder names and DB keys.
 DOMAIN_ID_PATTERN = r"^[a-z_][a-z0-9_]*$"
@@ -175,6 +177,24 @@ class ReferencePattern(StrictModel):
         return value
 
 
+class Vocabulary(StrictModel):
+    """Domain terms, from `vocabulary.yaml` in the pack. Used to widen lexical search."""
+
+    synonyms: list[list[str]] = Field(
+        default_factory=list,
+        description="Groups of interchangeable terms: everyday words, formal terms, "
+        "abbreviations. A question containing one term also searches for the others.",
+    )
+
+    @field_validator("synonyms")
+    @classmethod
+    def _groups_have_two_terms(cls, groups: list[list[str]]) -> list[list[str]]:
+        for group in groups:
+            if len(group) < 2:
+                raise ValueError(f"synonym group {group} needs at least two terms")
+        return groups
+
+
 class DomainConfig(StrictModel):
     """Everything the core needs to know about one knowledge domain."""
 
@@ -202,6 +222,11 @@ class DomainConfig(StrictModel):
     preamble_display_name: str = "Preamble"
     table_display_name: str = "Table"
     enabled_tools: list[str] = Field(default_factory=list)
+    retrieval: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Overrides of the default RetrievalConfig, e.g. text_search_config: dutch.",
+    )
+    vocabulary: Vocabulary = Field(default_factory=Vocabulary)
 
     @model_validator(mode="after")
     def _names_valid(self) -> Self:
@@ -223,6 +248,7 @@ class DomainConfig(StrictModel):
             name = getattr(self.chunking, field)
             if name is not None and name not in level_names:
                 raise ValueError(f"chunking.{field} '{name}' is not a hierarchy level")
+        RetrievalConfig().merged(self.retrieval)  # unknown keys or wrong types fail here
         return self
 
     def depth(self, level_name: str) -> int:

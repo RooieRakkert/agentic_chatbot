@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from knowledge_platform.contracts import DomainConfig
 
 DOMAIN_FILE = "domain.yaml"
+VOCABULARY_FILE = "vocabulary.yaml"  # optional synonyms for lexical search
 
 
 class DomainPackError(Exception):
@@ -31,6 +32,12 @@ def load_domain(domain_dir: Path) -> DomainConfig:
 
     if not isinstance(raw, dict):
         raise DomainPackError(f"{config_path}: expected a mapping at the top level")
+    vocabulary_path = domain_dir / VOCABULARY_FILE
+    if vocabulary_path.is_file():
+        try:
+            raw["vocabulary"] = yaml.safe_load(vocabulary_path.read_text(encoding="utf-8")) or {}
+        except yaml.YAMLError as exc:
+            raise DomainPackError(f"{vocabulary_path}: invalid YAML\n  {exc}") from None
 
     try:
         config = DomainConfig.model_validate(raw)

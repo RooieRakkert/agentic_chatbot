@@ -11,7 +11,7 @@ from knowledge_platform.db.session import get_sessionmaker
 from knowledge_platform.domains import discover_domain_dirs, load_domain
 from knowledge_platform.embedding import embedders
 from knowledge_platform.generation.llm import llms
-from knowledge_platform.retrieval import VectorRetriever
+from knowledge_platform.retrieval import HybridRetriever
 
 
 def build() -> FastAPI:
@@ -23,7 +23,7 @@ def build() -> FastAPI:
     }
     service = ChatService(
         sessions=sessions,
-        retriever=VectorRetriever(sessions, embedders.create(settings.embedder)),
+        retriever=HybridRetriever(sessions, embedders.create(settings.embedder)),
         llm=llms.create(settings.llm),
         domains=domains,
         settings=settings,

@@ -1,0 +1,3 @@
+retrieval:
+  mode: lexical
+  query_expansion: false

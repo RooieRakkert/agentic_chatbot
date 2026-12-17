@@ -1,0 +1,4 @@
+# Everyday words <-> handbook terms for full-text search (schema: contracts.Vocabulary).
+synonyms:
+  - [sprinkler, hose, watering]
+  - [price, cost, fee]

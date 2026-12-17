@@ -65,7 +65,7 @@ src/knowledge_platform/
 ├── ingestion/   # acquire -> validate -> parse -> normalise -> structure -> chunk -> store
 ├── storage/     # blob store for original source files
 ├── embedding/   # embedder plugins (local e5, test hashing)
-├── retrieval/   # question -> ranked, citable evidence
+├── retrieval/   # question -> evidence: exact refs, vector + BM25, RRF, optional rerank
 ├── generation/  # prompt, evidence package, LLM client, citation validation
 ├── chat/        # one chat turn: retrieve -> generate -> validate -> store
 ├── evaluation/  # gold-set runner, metrics, LLM judge, reports

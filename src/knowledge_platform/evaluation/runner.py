@@ -17,7 +17,14 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from knowledge_platform.chat.pipeline import AnswerPipeline
 from knowledge_platform.config import Settings
-from knowledge_platform.contracts import ChatStatus, DomainConfig, Evidence, LLMError, SectionRef
+from knowledge_platform.contracts import (
+    ChatStatus,
+    DomainConfig,
+    Evidence,
+    LLMError,
+    RetrievalConfig,
+    SectionRef,
+)
 from knowledge_platform.contracts.evaluation import CaseResult, EvalCase, EvalMode, EvalRun
 from knowledge_platform.db import models
 from knowledge_platform.evaluation import metrics as m
@@ -88,7 +95,7 @@ def run_eval(
         case_count=len(cases),
         git_commit=git_commit(),
         corpus=corpus_snapshot(sessions, domain.id, pipeline.retriever),
-        config=config_snapshot(settings, mode, judge),
+        config=config_snapshot(settings, pipeline.retrieval_config(domain), mode, judge),
         environment={
             "python": platform.python_version(),
             "platform": platform.platform(),
@@ -108,7 +115,7 @@ def evaluate_case(
     validity: dict[UUID, tuple[date, date | None]],
     judge: Judge | None,
 ) -> CaseResult:
-    k = pipeline.settings.retrieval_k
+    k = pipeline.retrieval_config(domain).k
     scores: dict[str, float] = {}
     started = time.perf_counter()
     evidence = pipeline.retrieve(case.question, domain, case.question_date)
@@ -302,16 +309,18 @@ def corpus_snapshot(
     return snapshot
 
 
-def config_snapshot(settings: Settings, mode: EvalMode, judge: Judge | None) -> dict[str, Any]:
+def config_snapshot(
+    settings: Settings, retrieval: RetrievalConfig, mode: EvalMode, judge: Judge | None
+) -> dict[str, Any]:
     config: dict[str, Any] = {
-        "retriever": "vector+exact_reference",
         "embedder": settings.embedder,
         "embedding_model": settings.embedding_model,
-        "retrieval_k": settings.retrieval_k,
-        "min_evidence_score": settings.min_evidence_score,
+        **{f"retrieval.{key}": value for key, value in retrieval.model_dump(mode="json").items()},
         "max_context_tokens": settings.max_context_tokens,
         "metrics": "knowledge_platform.evaluation.metrics v1",
     }
+    if retrieval.reranker is not None:
+        config["reranker_model"] = settings.reranker_model
     if mode == EvalMode.FULL:
         config |= {
             "llm": settings.llm,

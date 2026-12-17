@@ -1,0 +1,95 @@
+"""The three ways to find candidate chunks. Each returns chunk ids, best first."""
+
+import re
+from datetime import date
+from uuid import UUID
+
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.orm import Session
+
+from knowledge_platform.contracts import DomainConfig
+from knowledge_platform.db import models
+from knowledge_platform.retrieval.bm25 import Bm25Indexes, query_terms
+from knowledge_platform.retrieval.common import DESCENDANTS_SQL, searchable_chunks, valid_on
+
+
+def exact_search(session: Session, query: str, domain: DomainConfig, on_date: date) -> list[UUID]:
+    """Chunks of the sections the question cites by identifier (domain `references`), in
+    document order. A cited section's whole subtree counts: an article often has no chunk of
+    its own, only its paragraphs do."""
+    wanted = [
+        (reference.level, found["label"].lower())
+        for reference in domain.references
+        for found in re.finditer(reference.pattern, query)
+    ]
+    if not wanted:
+        return []
+    version = models.DocumentVersion
+    found_ids = list(
+        session.scalars(
+            select(models.Section.id)
+            .join(version, version.id == models.Section.document_version_id)
+            .join(models.Document, models.Document.id == version.document_id)
+            .where(
+                models.Document.domain_id == domain.id,
+                valid_on(on_date),
+                or_(
+                    *(
+                        and_(
+                            models.Section.level == level, func.lower(models.Section.label) == label
+                        )
+                        for level, label in wanted
+                    )
+                ),
+            )
+        )
+    )
+    if not found_ids:
+        return []
+    subtree = session.scalars(DESCENDANTS_SQL, {"ids": found_ids}).all()
+    return list(
+        session.scalars(
+            searchable_chunks(domain.id, on_date)
+            .where(models.Section.id.in_(subtree))
+            .order_by(models.Section.position)
+        )
+    )
+
+
+def vector_search(
+    session: Session,
+    query_vector: list[float],
+    model: str,
+    domain: DomainConfig,
+    on_date: date,
+    limit: int,
+) -> list[UUID]:
+    """Nearest chunks by cosine distance (exact scan; no ANN index needed at this size)."""
+    distance = models.ChunkEmbedding.embedding.cosine_distance(query_vector)
+    return list(
+        session.scalars(
+            searchable_chunks(domain.id, on_date)
+            .join(models.ChunkEmbedding, models.ChunkEmbedding.chunk_id == models.Chunk.id)
+            .where(models.ChunkEmbedding.model == model)
+            .order_by(distance)
+            .limit(limit)
+        )
+    )
+
+
+def lexical_search(
+    session: Session,
+    indexes: Bm25Indexes,
+    query: str,
+    text_search_config: str,
+    domain: DomainConfig,
+    on_date: date,
+    limit: int,
+) -> list[UUID]:
+    """Chunks sharing (stemmed) words with the query, ranked by BM25. Any query word may
+    match: questions are sentences, not keyword lists."""
+    terms = query_terms(session, query, text_search_config)
+    if not terms:
+        return []
+    allowed = set(session.scalars(searchable_chunks(domain.id, on_date)))
+    return indexes.get(session, domain.id, text_search_config).search(terms, allowed, limit)

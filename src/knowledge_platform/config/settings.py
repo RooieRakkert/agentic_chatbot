@@ -7,12 +7,16 @@ See `.env.example` for the full list.
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from knowledge_platform.contracts.retrieval import RetrievalConfig
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="KP_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="KP_", env_file=".env", extra="ignore", env_nested_delimiter="__"
+    )
 
     database_url: str = "postgresql+psycopg://kp:kp@localhost:5432/knowledge_platform"
     domains_dir: Path = Path("domains")
@@ -48,9 +52,10 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     anthropic_base_url: str = "https://api.anthropic.com"
 
-    # Retrieval and the evidence package
-    retrieval_k: int = 8
-    min_evidence_score: float = 0.80
+    # Retrieval defaults (a domain pack may override them), e.g. KP_RETRIEVAL__MODE=vector
+    retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"  # for retrieval.reranker=cross_encoder
+    # Evidence package sent to the LLM
     max_context_tokens: int = 6000
 
     # Chat UI -> API

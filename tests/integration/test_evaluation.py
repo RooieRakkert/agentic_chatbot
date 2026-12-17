@@ -46,7 +46,7 @@ def test_retrieval_run_scores_and_records_provenance(
 ) -> None:
     result = run(service, domains_dir, EvalMode.RETRIEVAL)
 
-    k = service.settings.retrieval_k
+    k = service.settings.retrieval.k
     assert result.case_count == 7
     assert result.aggregate["hit@" + str(k)] >= 0.8  # rule lookups are easy
     by_id = {case.case_id: case for case in result.cases}

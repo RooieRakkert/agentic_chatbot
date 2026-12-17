@@ -19,11 +19,12 @@ from sqlalchemy.orm import sessionmaker
 
 from knowledge_platform.chat import ChatService
 from knowledge_platform.config import Settings, get_settings
+from knowledge_platform.contracts import RetrievalConfig
 from knowledge_platform.domains import load_domain
 from knowledge_platform.embedding.hashing import HashingEmbedder
 from knowledge_platform.ingestion.embeddings import embed_domain
 from knowledge_platform.ingestion.pipeline import IngestContext, ingest_domain
-from knowledge_platform.retrieval import VectorRetriever
+from knowledge_platform.retrieval import HybridRetriever
 from knowledge_platform.storage import LocalBlobStore
 from tests.conftest import REPO_ROOT
 from tests.fakes import ScriptedLLM
@@ -85,8 +86,8 @@ def service(
         domains_dir=domains_dir,
         blob_dir=tmp / "blobs",
         report_dir=tmp / "reports",
-        min_evidence_score=0.2,  # hashing-embedder scores are lower than real ones
-        retrieval_k=3,
+        # hashing-embedder scores are lower than real ones
+        retrieval=RetrievalConfig(k=3, min_evidence_score=0.2),
     )
     sessions = sessionmaker(bind=engine, expire_on_commit=False)
     pack = domains_dir / "_fixture"
@@ -98,7 +99,7 @@ def service(
     embed_domain(domain.id, sessions, embedder)
     yield ChatService(
         sessions=sessions,
-        retriever=VectorRetriever(sessions, embedder),
+        retriever=HybridRetriever(sessions, embedder),
         llm=ScriptedLLM(),
         domains={domain.id: domain},
         settings=settings,

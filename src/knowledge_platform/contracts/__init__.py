@@ -38,6 +38,7 @@ from knowledge_platform.contracts.domain import (
     NormalisationConfig,
     PageRange,
     SourceSpec,
+    Vocabulary,
 )
 from knowledge_platform.contracts.identity import Identity, Role
 from knowledge_platform.contracts.protocols import (
@@ -50,6 +51,7 @@ from knowledge_platform.contracts.protocols import (
     Message,
     Retriever,
 )
+from knowledge_platform.contracts.retrieval import RetrievalConfig, SearchMode
 
 __all__ = [
     "PREAMBLE_LEVEL",
@@ -86,9 +88,12 @@ __all__ = [
     "ParsedElement",
     "ParsedPage",
     "ResponseDetail",
+    "RetrievalConfig",
     "Retriever",
     "Role",
+    "SearchMode",
     "Section",
     "SectionRef",
     "SourceSpec",
+    "Vocabulary",
 ]

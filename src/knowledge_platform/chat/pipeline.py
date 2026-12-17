@@ -11,6 +11,7 @@ from knowledge_platform.contracts import (
     Evidence,
     LLMClient,
     ResponseDetail,
+    RetrievalConfig,
     Retriever,
 )
 from knowledge_platform.generation.answer import Answer, abstain, generate_answer
@@ -25,9 +26,15 @@ class AnswerPipeline:
     llm: LLMClient
     settings: Settings
 
+    def retrieval_config(self, domain: DomainConfig) -> RetrievalConfig:
+        return self.settings.retrieval.merged(domain.retrieval)
+
     def retrieve(self, question: str, domain: DomainConfig, on_date: date | None) -> list[Evidence]:
         return self.retriever.retrieve(
-            question, domain, on_date=on_date or date.today(), k=self.settings.retrieval_k
+            question,
+            domain,
+            on_date=on_date or date.today(),
+            config=self.retrieval_config(domain),
         )
 
     def answer(
@@ -38,7 +45,8 @@ class AnswerPipeline:
         detail: ResponseDetail = ResponseDetail.STANDARD,
     ) -> Answer:
         """Raises LLMError when the provider fails."""
-        strong = [e for e in evidence if e.score >= self.settings.min_evidence_score]
+        threshold = self.retrieval_config(domain).min_evidence_score
+        strong = [e for e in evidence if e.score >= threshold]
         if not strong:
             # Nothing worth showing the model: abstain without an LLM call.
             return abstain(domain, "no relevant passages were found")

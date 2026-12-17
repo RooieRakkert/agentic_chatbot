@@ -10,6 +10,7 @@ from typing import Any, Literal, Protocol, TypedDict
 
 from knowledge_platform.contracts.documents import Evidence, ParsedDocument
 from knowledge_platform.contracts.domain import DomainConfig
+from knowledge_platform.contracts.retrieval import RetrievalConfig
 
 
 class InvalidSourceError(ValueError):
@@ -67,9 +68,9 @@ class LLMClient(Protocol):
 
 class Retriever(Protocol):
     def retrieve(
-        self, query: str, domain: DomainConfig, *, on_date: date, k: int
+        self, query: str, domain: DomainConfig, *, on_date: date, config: RetrievalConfig
     ) -> list[Evidence]:
-        """Best evidence for `query` from document versions valid on `on_date`."""
+        """At most `config.k` best passages for `query`, from versions valid on `on_date`."""
         ...
 
 

@@ -55,6 +55,6 @@ file survives `docker compose down -v`, and the same file works with a native `l
   writes "[Artikel 7.4.1 lid 1]" next to the required labels); the server-side validator
   accepts only labels from the evidence package, so this costs formatting, not correctness.
 - E5 similarity scores are compressed (0.8 to 0.9 for most text), so the
-  `KP_MIN_EVIDENCE_SCORE` threshold only catches clearly unrelated questions. Out-of-scope
+  `min_evidence_score` threshold only catches clearly unrelated questions. Out-of-scope
   questions with related wording are handled by the prompt's scope rules and the citation
   validator.

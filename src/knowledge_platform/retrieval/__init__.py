@@ -1,5 +1,6 @@
-"""Retrieval: question -> ranked, citable Evidence (Phase 2: exact references + vector search)."""
+"""Retrieval: question -> ranked, citable Evidence (exact references, vector, full-text, RRF,
+optional reranking). Configured per call by RetrievalConfig."""
 
-from knowledge_platform.retrieval.vector import VectorRetriever
+from knowledge_platform.retrieval.hybrid import HybridRetriever
 
-__all__ = ["VectorRetriever"]
+__all__ = ["HybridRetriever"]
