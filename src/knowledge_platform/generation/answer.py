@@ -149,6 +149,7 @@ def to_citation(evidence: Evidence) -> Citation:
     return Citation(
         evidence_id=evidence.id,
         document_version_id=evidence.document_version_id,
+        section_id=evidence.section_id,
         document_title=evidence.document_title,
         version_label=evidence.version_label,
         section_path=evidence.section_path,

@@ -29,7 +29,9 @@ The schema is `knowledge_platform.contracts.DomainConfig`. Unknown keys are erro
 | `references` | How users cite a section, e.g. `level: article`, `pattern: '(?i)\bart(?:ikel)?\s*(?P<label>\d+(?:\.\d+)+)'`. A match fetches that section directly, ahead of the search results |
 | `retrieval` | Overrides of the retrieval defaults ([`RetrievalConfig`](../src/knowledge_platform/contracts/retrieval.py)), at least `text_search_config`: the Postgres language for word stemming, e.g. `dutch`, `english` |
 | `abstention_message` | What the assistant says, in the domain's language, when the sources do not answer the question |
-| `enabled_tools` | Agent tools this domain may use (from Phase 5) |
+| `intents` | What the agent recognises: `question`, `section_lookup`, `comparison`, `handoff`, `out_of_scope` (default: `question`, `out_of_scope`) |
+| `enabled_tools` | Agent tools this domain may use: `search_knowledge`, `get_section`, `compare_sections`, `get_applicable_version`, `request_human_review`. Each intent needs its tools (validation says which); without `get_applicable_version` the agent skips version resolution ([ADR-005](adr/005-agent-orchestration.md)) |
+| `handoff_message` | What the assistant says, in the domain's language, after handing a question to a person |
 
 ## 3. Validate
 ```bash

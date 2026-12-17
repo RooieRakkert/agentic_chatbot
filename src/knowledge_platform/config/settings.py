@@ -6,6 +6,7 @@ See `.env.example` for the full list.
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -57,6 +58,8 @@ class Settings(BaseSettings):
     reranker_model: str = "BAAI/bge-reranker-v2-m3"  # for retrieval.reranker=cross_encoder
     # Evidence package sent to the LLM
     max_context_tokens: int = 6000
+    chat_engine: Literal["agent", "chain"] = "agent"  # chain: the fixed Phase 2-4 pipeline
+    agent_deadline_seconds: float = 120.0
 
     # Chat UI -> API
     api_url: str = "http://localhost:8000"

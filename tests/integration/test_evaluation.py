@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 
 from knowledge_platform.chat import ChatService
-from knowledge_platform.chat.pipeline import AnswerPipeline
 from knowledge_platform.contracts import DomainConfig
 from knowledge_platform.contracts.evaluation import EvalMode
 from knowledge_platform.evaluation.judge import Judge
 from knowledge_platform.evaluation.reports import compare, load_run, write_run
 from knowledge_platform.evaluation.runner import load_dataset, run_eval
+from knowledge_platform.generation.pipeline import AnswerPipeline
 from tests.fakes import ScriptedLLM, abstained, answered
 
 
@@ -76,3 +76,13 @@ def test_full_run_scores_answers(service: ChatService, domains_dir: Path, tmp_pa
     report = md_path.read_text(encoding="utf-8")
     assert "## By category" in report and "fx-" in report
     assert "Fixed (0)" in compare(result, result)
+
+
+def test_agent_run_records_intent_and_workflow(service: ChatService, domains_dir: Path) -> None:
+    result = run(service, domains_dir, EvalMode.AGENT)
+
+    by_id = {case.case_id: case for case in result.cases}
+    assert by_id["fx-001"].intent == "question"
+    assert by_id["fx-001"].workflow[:3] == ["understand:question", "version:2025", "search"]
+    assert "latency_total_ms_p50" in result.aggregate
+    assert result.aggregate["errors"] == 0

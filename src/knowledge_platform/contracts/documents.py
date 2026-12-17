@@ -134,6 +134,7 @@ class Evidence(Contract):
 
     id: UUID = Field(default_factory=uuid4)
     chunk_id: UUID
+    section_id: UUID
     document_version_id: UUID
     document_title: str
     version_label: str

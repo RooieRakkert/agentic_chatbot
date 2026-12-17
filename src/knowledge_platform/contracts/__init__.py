@@ -4,6 +4,7 @@ Import from here (`from knowledge_platform.contracts import Chunk`) rather than 
 the submodules, so the submodule layout can change without touching callers.
 """
 
+from knowledge_platform.contracts.agent import TOOL_NAMES, ToolCall, VersionInfo
 from knowledge_platform.contracts.chat import (
     ChatRequest,
     ChatResponse,
@@ -12,9 +13,12 @@ from knowledge_platform.contracts.chat import (
     Conversation,
     ConversationMessage,
     DomainInfo,
+    EvidenceView,
     FeedbackRequest,
     IndexedVersion,
+    Intent,
     ResponseDetail,
+    SectionView,
 )
 from knowledge_platform.contracts.documents import (
     Chunk,
@@ -56,6 +60,7 @@ from knowledge_platform.contracts.retrieval import RetrievalConfig, SearchMode
 __all__ = [
     "PREAMBLE_LEVEL",
     "TABLE_LEVEL",
+    "TOOL_NAMES",
     "BlobStore",
     "ChatRequest",
     "ChatResponse",
@@ -73,11 +78,13 @@ __all__ = [
     "DomainInfo",
     "Embedder",
     "Evidence",
+    "EvidenceView",
     "FeedbackRequest",
     "HierarchyLevel",
     "Identity",
     "IndexedVersion",
     "IngestionReport",
+    "Intent",
     "InvalidSourceError",
     "LLMClient",
     "LLMError",
@@ -94,6 +101,9 @@ __all__ = [
     "SearchMode",
     "Section",
     "SectionRef",
+    "SectionView",
     "SourceSpec",
+    "ToolCall",
+    "VersionInfo",
     "Vocabulary",
 ]

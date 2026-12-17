@@ -64,9 +64,14 @@ Open http://localhost:8501, pick *CAO Ziekenhuizen*, and try:
 | Hoeveel roostervrije weekends heb ik recht op? | 22 weekends, cites artikel 6.14 |
 | Hoeveel verlof krijg ik? | A clarifying question (which kind of leave?) |
 | Wat is de opzegtermijn in de cao voor de gehandicaptenzorg? | Abstains: outside this CAO |
+| Wat staat er in artikel 6.14? | The whole article, fetched directly (steps show `lookup`) |
+| Ik wil hierover graag met iemand van HR spreken. | Passed on to a person (a review request is stored) |
 
-Each answer shows its sources; open one to see the exact text, page and CAO version. The
-thumbs record feedback in the database.
+Each answer shows its sources; open one to see the exact text, page and CAO version, or the
+whole article. Under the answer you see which CAO version and date it is based on and the
+steps the assistant took. Switch *Role* to `curator` in the sidebar to also see the passages
+the model was shown, with their scores. A clarifying question can simply be answered in the
+next message. The thumbs record feedback in the database.
 
 The same through the API:
 
@@ -85,6 +90,7 @@ database and LLM ports are published):
 ```powershell
 uv run kp eval --domain cao_ziekenhuizen --split dev                      # retrieval, ~30 s
 uv run kp eval --domain cao_ziekenhuizen --split dev --mode full --judge  # answers + judge, ~15 min
+uv run kp eval --domain cao_ziekenhuizen --split dev --mode agent --judge # the agent: also intent + steps
 ```
 
 Open the Markdown report it names in `data/evals/cao_ziekenhuizen/`: scores overall and by

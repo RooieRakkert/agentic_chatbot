@@ -75,6 +75,8 @@ def test_valid_pack_loads(tmp_path: Path) -> None:
         (lambda y: y + "normalisation: {drop_line_patterns: ['[']}\n", "not a valid regular"),
         (lambda y: y + "retrieval: {colour: blue}\n", "colour"),
         (lambda y: y + "retrieval: {k: many}\n", "k"),
+        (lambda y: y + "enabled_tools: [shell]\n", "unknown tool(s): shell"),
+        (lambda y: y + "intents: [question, handoff]\n", "'handoff' needs enabled_tools"),
     ],
     ids=[
         "bad-date",
@@ -88,6 +90,8 @@ def test_valid_pack_loads(tmp_path: Path) -> None:
         "bad-drop-pattern",
         "unknown-retrieval-key",
         "bad-retrieval-value",
+        "unknown-tool",
+        "intent-without-tool",
     ],
 )
 def test_invalid_pack_gives_readable_error(

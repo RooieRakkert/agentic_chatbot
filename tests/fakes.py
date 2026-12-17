@@ -8,13 +8,20 @@ from knowledge_platform.contracts import LLMError, Message
 
 
 class ScriptedLLM:
-    """An LLMClient whose reply is a function of the prompt. Records every call."""
+    """An LLMClient whose reply is a function of the prompt. Records every call.
+
+    The agent's understanding step (recognised by its JSON schema) gets `intent` and a
+    standalone question from `rewrite` (default: the latest message unchanged); those calls
+    are recorded in `understand_calls`, all others in `calls`."""
 
     model_name = "scripted"
 
     def __init__(self, reply: Callable[[str, str], dict[str, Any]] | None = None) -> None:
         self.reply = reply or (lambda system, user: answered("No answer.", []))
         self.calls: list[tuple[str, str]] = []
+        self.understand_calls: list[str] = []
+        self.intent = "question"
+        self.rewrite: Callable[[str], str] | None = None
         self.down = False
 
     def complete(
@@ -25,9 +32,14 @@ class ScriptedLLM:
         json_schema: dict[str, Any] | None = None,
     ) -> str:
         user = messages[-1]["content"]
-        self.calls.append((system, user))
         if self.down:
             raise LLMError("provider unreachable (test)")
+        if json_schema and "intent" in json_schema["properties"]:
+            self.understand_calls.append(user)
+            latest = user.rsplit("Latest message: ", 1)[-1]
+            rewritten = self.rewrite(user) if self.rewrite else latest
+            return json.dumps({"intent": self.intent, "standalone_question": rewritten})
+        self.calls.append((system, user))
         return json.dumps(self.reply(system, user))
 
 

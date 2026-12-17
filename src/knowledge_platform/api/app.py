@@ -25,6 +25,7 @@ from knowledge_platform.contracts import (
     Identity,
     LLMError,
     Role,
+    SectionView,
 )
 
 log = logging.getLogger(__name__)
@@ -63,7 +64,7 @@ def get_identity(
 
 
 def create_app(service: ChatService) -> FastAPI:
-    app = FastAPI(title="Knowledge platform API", version="0.2.0")
+    app = FastAPI(title="Knowledge platform API", version="0.3.0")
 
     def get_service() -> ChatService:
         return service
@@ -143,6 +144,12 @@ def create_app(service: ChatService) -> FastAPI:
         conversation_id: uuid.UUID, service: Service, identity: CurrentIdentity
     ) -> Conversation:
         return service.conversation(conversation_id, identity)
+
+    @app.get("/api/v1/domains/{domain_id}/sections/{section_id}")
+    def section(
+        domain_id: str, section_id: uuid.UUID, service: Service, _: CurrentIdentity
+    ) -> SectionView:
+        return service.section(domain_id, section_id)
 
     @app.post("/api/v1/feedback", status_code=204)
     def feedback(body: FeedbackRequest, service: Service, identity: CurrentIdentity) -> None:

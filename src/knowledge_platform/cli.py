@@ -132,7 +132,7 @@ def download_llm() -> None:
 def evaluate(
     domain: Annotated[str, typer.Option(help="Domain id, e.g. _fixture.")],
     split: Annotated[str, typer.Option(help="Dataset file evals/<split>.jsonl.")] = "dev",
-    mode: Annotated[str, typer.Option(help="retrieval (no LLM) or full.")] = "retrieval",
+    mode: Annotated[str, typer.Option(help="retrieval (no LLM), full or agent.")] = "retrieval",
     config: Annotated[
         Path | None,
         typer.Option(help="YAML of settings to override, e.g. `retrieval: {mode: vector}`."),
@@ -155,7 +155,6 @@ def evaluate(
                 os.environ[f"KP_{key.upper()}"] = str(value)
         get_settings.cache_clear()
 
-    from knowledge_platform.chat.pipeline import AnswerPipeline
     from knowledge_platform.contracts.evaluation import EvalMode
     from knowledge_platform.db.session import get_sessionmaker
     from knowledge_platform.embedding import embedders
@@ -163,6 +162,7 @@ def evaluate(
     from knowledge_platform.evaluation.reports import write_run
     from knowledge_platform.evaluation.runner import DatasetError, load_dataset, run_eval
     from knowledge_platform.generation.llm import llms
+    from knowledge_platform.generation.pipeline import AnswerPipeline
     from knowledge_platform.retrieval import HybridRetriever
 
     settings = get_settings()

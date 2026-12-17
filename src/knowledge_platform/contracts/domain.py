@@ -10,6 +10,8 @@ from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
+from knowledge_platform.contracts.agent import INTENT_TOOLS, TOOL_NAMES
+from knowledge_platform.contracts.chat import Intent
 from knowledge_platform.contracts.retrieval import RetrievalConfig
 
 # Lowercase, starts with a letter or underscore. Used in folder names and DB keys.
@@ -221,7 +223,18 @@ class DomainConfig(StrictModel):
     )
     preamble_display_name: str = "Preamble"
     table_display_name: str = "Table"
-    enabled_tools: list[str] = Field(default_factory=list)
+    intents: list[Intent] = Field(
+        default_factory=lambda: [Intent.QUESTION, Intent.OUT_OF_SCOPE],
+        description="What the agent recognises; each intent needs its tools enabled.",
+    )
+    enabled_tools: list[str] = Field(
+        default_factory=lambda: ["search_knowledge", "get_applicable_version"],
+        description=f"Agent tools this domain may use, from: {', '.join(TOOL_NAMES)}.",
+    )
+    handoff_message: str = Field(
+        default="Your question has been passed to a human reviewer.",
+        description="Shown after a hand-off to a person, in the domain's language.",
+    )
     retrieval: dict[str, Any] = Field(
         default_factory=dict,
         description="Overrides of the default RetrievalConfig, e.g. text_search_config: dutch.",
@@ -249,6 +262,13 @@ class DomainConfig(StrictModel):
             if name is not None and name not in level_names:
                 raise ValueError(f"chunking.{field} '{name}' is not a hierarchy level")
         RetrievalConfig().merged(self.retrieval)  # unknown keys or wrong types fail here
+        unknown_tools = sorted(set(self.enabled_tools) - set(TOOL_NAMES))
+        if unknown_tools:
+            raise ValueError(f"enabled_tools: unknown tool(s): {', '.join(unknown_tools)}")
+        for intent in self.intents:
+            missing = [t for t in INTENT_TOOLS[intent] if t not in self.enabled_tools]
+            if missing:
+                raise ValueError(f"intent '{intent}' needs enabled_tools: {', '.join(missing)}")
         return self
 
     def depth(self, level_name: str) -> int:

@@ -66,8 +66,9 @@ src/knowledge_platform/
 ├── storage/     # blob store for original source files
 ├── embedding/   # embedder plugins (local e5, test hashing)
 ├── retrieval/   # question -> evidence: exact refs, vector + BM25, RRF, optional rerank
-├── generation/  # prompt, evidence package, LLM client, citation validation
-├── chat/        # one chat turn: retrieve -> generate -> validate -> store
+├── generation/  # answer pipeline, prompt, evidence package, LLM client, citation validation
+├── agent/       # LangGraph workflow: understand, version, tools, check, answer, validate
+├── chat/        # one chat turn: run the agent (or the chain) and store it
 ├── evaluation/  # gold-set runner, metrics, LLM judge, reports
 ├── api/         # FastAPI app
 └── cli.py       # `kp` command

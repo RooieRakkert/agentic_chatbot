@@ -7,7 +7,10 @@ and selected per domain in domain.yaml.
 from collections.abc import Sequence
 from datetime import date
 from typing import Any, Literal, Protocol, TypedDict
+from uuid import UUID
 
+from knowledge_platform.contracts.agent import VersionInfo
+from knowledge_platform.contracts.chat import SectionView
 from knowledge_platform.contracts.documents import Evidence, ParsedDocument
 from knowledge_platform.contracts.domain import DomainConfig
 from knowledge_platform.contracts.retrieval import RetrievalConfig
@@ -75,6 +78,20 @@ class Retriever(Protocol):
 
     def with_parent_context(self, evidence: list[Evidence], domain: DomainConfig) -> list[Evidence]:
         """The passages widened to their parent sections, in the same order."""
+        ...
+
+    def section(
+        self, level: str, label: str, domain: DomainConfig, *, on_date: date
+    ) -> list[Evidence]:
+        """The passages of one section and its subsections, in document order."""
+        ...
+
+    def section_view(self, section_id: UUID, domain: DomainConfig) -> SectionView | None:
+        """A stored section with its subsections as one text; None outside the domain."""
+        ...
+
+    def versions(self, domain: DomainConfig, on_date: date) -> list[VersionInfo]:
+        """The document versions valid on `on_date`."""
         ...
 
 

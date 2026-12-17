@@ -15,12 +15,13 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from knowledge_platform.chat.pipeline import AnswerPipeline
+from knowledge_platform.agent import Agent, AgentResult, default_tools
 from knowledge_platform.config import Settings
 from knowledge_platform.contracts import (
     ChatStatus,
     DomainConfig,
     Evidence,
+    Identity,
     LLMError,
     RetrievalConfig,
     SectionRef,
@@ -30,10 +31,12 @@ from knowledge_platform.db import models
 from knowledge_platform.evaluation import metrics as m
 from knowledge_platform.evaluation.judge import Judge
 from knowledge_platform.generation.answer import PROMPT_VERSION, Answer
+from knowledge_platform.generation.pipeline import AnswerPipeline
 
 log = logging.getLogger(__name__)
 
 EVALS_DIR = "evals"
+EVAL_IDENTITY = Identity(user_id="evaluation")
 
 
 class DatasetError(Exception):
@@ -78,9 +81,13 @@ def run_eval(
 ) -> EvalRun:
     settings = pipeline.settings
     validity = _version_validity(sessions, domain.id)
+    agent = None
+    if mode == EvalMode.AGENT:
+        tools = default_tools(sessions, pipeline.retriever)
+        agent = Agent(pipeline, tools, settings.agent_deadline_seconds)
     results = []
     for number, case in enumerate(cases, start=1):
-        results.append(evaluate_case(case, domain, pipeline, mode, validity, judge))
+        results.append(evaluate_case(case, domain, pipeline, mode, validity, judge, agent))
         if progress:
             progress(number, len(cases))
     created = datetime.now(UTC)
@@ -114,12 +121,25 @@ def evaluate_case(
     mode: EvalMode,
     validity: dict[UUID, tuple[date, date | None]],
     judge: Judge | None,
+    agent: Agent | None = None,
 ) -> CaseResult:
     k = pipeline.retrieval_config(domain).k
     scores: dict[str, float] = {}
+    answer: Answer | None = None
+    error: str | None = None
+    outcome: AgentResult | None = None
     started = time.perf_counter()
-    evidence = pipeline.retrieve(case.question, domain, case.question_date)
-    scores["latency_retrieval_ms"] = (time.perf_counter() - started) * 1000
+    if agent is not None:
+        try:
+            outcome = agent.run(case.question, domain, EVAL_IDENTITY, on_date=case.question_date)
+            answer = outcome.answer
+            evidence = outcome.evidence
+        except LLMError as exc:
+            error, evidence = str(exc), []
+        scores["latency_total_ms"] = (time.perf_counter() - started) * 1000
+    else:
+        evidence = pipeline.retrieve(case.question, domain, case.question_date)
+        scores["latency_retrieval_ms"] = (time.perf_counter() - started) * 1000
     relevance = [m.grade(e.section_path, case.expected_sections) for e in evidence]
     if case.expected_sections:
         scores |= _retrieval_scores(case, evidence, relevance, k)
@@ -133,17 +153,24 @@ def evaluate_case(
         retrieved=[path_text(e.section_path) for e in evidence],
         relevance=relevance,
         metrics=scores,
+        error=error,
     )
-    if mode == EvalMode.RETRIEVAL:
+    if outcome is not None:
+        result.intent = outcome.intent
+        result.workflow = outcome.workflow
+        if case.expected_intent:
+            result.metrics["intent_correct"] = float(outcome.intent == case.expected_intent)
+    if mode == EvalMode.RETRIEVAL or error:
         return result
 
-    started = time.perf_counter()
-    try:
-        answer = pipeline.answer(case.question, domain, evidence)
-    except LLMError as exc:
-        result.error = str(exc)
-        return result
-    result.metrics["latency_answer_ms"] = (time.perf_counter() - started) * 1000
+    if answer is None:
+        started = time.perf_counter()
+        try:
+            answer = pipeline.answer(case.question, domain, evidence)
+        except LLMError as exc:
+            result.error = str(exc)
+            return result
+        result.metrics["latency_answer_ms"] = (time.perf_counter() - started) * 1000
     result.status = answer.status
     result.answer = answer.answer or answer.clarification_question
     result.cited = [path_text(c.section_path) for c in answer.citations]

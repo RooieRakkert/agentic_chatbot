@@ -13,15 +13,27 @@ from knowledge_platform.retrieval.bm25 import Bm25Indexes, query_terms
 from knowledge_platform.retrieval.common import DESCENDANTS_SQL, searchable_chunks, valid_on
 
 
-def exact_search(session: Session, query: str, domain: DomainConfig, on_date: date) -> list[UUID]:
-    """Chunks of the sections the question cites by identifier (domain `references`), in
-    document order. A cited section's whole subtree counts: an article often has no chunk of
-    its own, only its paragraphs do."""
-    wanted = [
-        (reference.level, found["label"].lower())
+def cited_references(query: str, domain: DomainConfig) -> list[tuple[str, str]]:
+    """(level, label) of each section the text cites by identifier (domain `references`), in
+    the order cited, without repeats."""
+    found = [
+        (reference.level, match["label"].lower())
         for reference in domain.references
-        for found in re.finditer(reference.pattern, query)
+        for match in re.finditer(reference.pattern, query)
     ]
+    return sorted(set(found), key=found.index)
+
+
+def exact_search(session: Session, query: str, domain: DomainConfig, on_date: date) -> list[UUID]:
+    """Chunks of the sections the question cites by identifier, in document order."""
+    return section_chunks(session, cited_references(query, domain), domain, on_date)
+
+
+def section_chunks(
+    session: Session, wanted: list[tuple[str, str]], domain: DomainConfig, on_date: date
+) -> list[UUID]:
+    """Chunks of the given (level, label) sections, in document order. A section's whole subtree
+    counts: an article often has no chunk of its own, only its paragraphs do."""
     if not wanted:
         return []
     version = models.DocumentVersion

@@ -11,13 +11,14 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from knowledge_platform.contracts.chat import ChatStatus
+from knowledge_platform.contracts.chat import ChatStatus, Intent
 
 
 class Behavior(StrEnum):
     ANSWER = "answer"
     CLARIFY = "clarify"
     ABSTAIN = "abstain"
+    ESCALATE = "escalate"  # hand-off to a person (agent only)
 
     @property
     def status(self) -> ChatStatus:
@@ -25,12 +26,14 @@ class Behavior(StrEnum):
             Behavior.ANSWER: ChatStatus.ANSWERED,
             Behavior.CLARIFY: ChatStatus.NEEDS_CLARIFICATION,
             Behavior.ABSTAIN: ChatStatus.ABSTAINED,
+            Behavior.ESCALATE: ChatStatus.ESCALATED,
         }[self]
 
 
 class EvalMode(StrEnum):
     RETRIEVAL = "retrieval"  # retrieval metrics only: no LLM calls
     FULL = "full"  # also generate answers and score them
+    AGENT = "agent"  # run the agent (Phase 5): answers plus intent and workflow
 
 
 class EvalCase(BaseModel):
@@ -43,6 +46,7 @@ class EvalCase(BaseModel):
     expected_sections: list[str] = Field(default_factory=list)
     expected_answer_facts: list[str] = Field(default_factory=list)
     expected_behavior: Behavior
+    expected_intent: Intent | None = Field(default=None, description="For agent evaluation.")
     tags: list[str] = Field(default_factory=list)
     reviewed_by: str | None = Field(default=None, description="Who checked this case.")
     notes: str | None = Field(default=None, description="Curator notes, e.g. why this answer.")
@@ -80,6 +84,8 @@ class CaseResult(BaseModel):
     status: ChatStatus | None = None
     answer: str | None = None
     cited: list[str] = Field(default_factory=list)
+    intent: Intent | None = None
+    workflow: list[str] = Field(default_factory=list)
     error: str | None = None
 
 

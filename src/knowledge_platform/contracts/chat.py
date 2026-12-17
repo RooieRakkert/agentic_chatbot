@@ -25,6 +25,17 @@ class ChatStatus(StrEnum):
     ANSWERED = "answered"
     NEEDS_CLARIFICATION = "needs_clarification"
     ABSTAINED = "abstained"
+    ESCALATED = "escalated"  # handed to a human reviewer at the user's request
+
+
+class Intent(StrEnum):
+    """What the user wants; picks the agent's workflow (blueprint §11.2)."""
+
+    QUESTION = "question"  # a question answered from the documents
+    SECTION_LOOKUP = "section_lookup"  # "show me article 6.14"
+    COMPARISON = "comparison"  # compare two cited sections
+    HANDOFF = "handoff"  # the user asks for a human reviewer
+    OUT_OF_SCOPE = "out_of_scope"  # outside the domain, or not a question at all
 
 
 class ChatRequest(BaseModel):
@@ -46,12 +57,38 @@ class Citation(BaseModel):
 
     evidence_id: UUID
     document_version_id: UUID | None = None  # None in answers stored before 2026-12-17
+    section_id: UUID | None = Field(default=None, description="For GET /api/v1/sections/{id}.")
     document_title: str
     version_label: str
     section_path: list[SectionRef]
     page_start: int | None = None
     source_url: HttpUrl
     supporting_text: str
+
+
+class EvidenceView(BaseModel):
+    """A passage shown to the model, with its retrieval score: for curators checking answers."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: str = Field(description="E1, E2, ... as in the prompt.")
+    section_path: list[SectionRef]
+    score: float
+    text: str
+
+
+class SectionView(BaseModel):
+    """A whole section with its subsections, as stored."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    document_title: str
+    version_label: str
+    section_path: list[SectionRef]
+    text: str
+    page_start: int | None = None
+    source_url: HttpUrl
 
 
 class ChatResponse(BaseModel):
@@ -66,6 +103,19 @@ class ChatResponse(BaseModel):
     clarification_question: str | None = None
     abstention_reason: str | None = None
     trace_id: str | None = None
+    intent: Intent | None = None
+    version_label: str | None = Field(
+        default=None, description="Document version the answer is based on."
+    )
+    effective_date: date | None = Field(
+        default=None, description="Date the version was resolved for."
+    )
+    workflow: list[str] = Field(
+        default_factory=list, description="Steps the assistant took, for traceability."
+    )
+    evidence: list[EvidenceView] = Field(
+        default_factory=list, description="Passages the answer was based on (curators only)."
+    )
 
 
 class FeedbackRequest(BaseModel):

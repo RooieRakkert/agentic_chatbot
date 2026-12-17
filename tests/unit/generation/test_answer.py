@@ -27,6 +27,7 @@ def domain(domains_dir: Path) -> DomainConfig:
 def evidence(label: str, text: str, score: float = 0.9) -> Evidence:
     return Evidence(
         chunk_id=uuid.uuid4(),
+        section_id=uuid.uuid4(),
         document_version_id=uuid.uuid4(),
         document_title="Handbook",
         version_label="2025",

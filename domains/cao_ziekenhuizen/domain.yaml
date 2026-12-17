@@ -97,4 +97,13 @@ chunking:
   child_level: paragraph
 
 parser: pdf
-enabled_tools: []
+# Agent (ADR-005)
+intents: [question, section_lookup, comparison, handoff, out_of_scope]
+enabled_tools:
+  - search_knowledge
+  - get_section
+  - compare_sections
+  - get_applicable_version
+  - request_human_review
+handoff_message: >
+  Je vraag is doorgegeven aan een medewerker van HR. Je krijgt zo snel mogelijk antwoord.

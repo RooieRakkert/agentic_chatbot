@@ -10,6 +10,7 @@ decision; supersede rather than rewrite an accepted ADR.
 | [002](002-postgres-pgvector.md) | PostgreSQL + pgvector as the single store | Accepted |
 | [003](003-chunking.md) | Structural chunking; search small, show the whole section | Accepted |
 | [004](004-hybrid-retrieval.md) | Hybrid retrieval: vector + BM25, RRF, domain vocabulary | Accepted |
+| [005](005-agent-orchestration.md) | Agent: a fixed LangGraph workflow, model only for understanding and writing | Accepted |
 | [010](010-compose-boundary.md) | Docker Compose and its limits | Accepted |
 | [011](011-domain-packs.md) | Domain packs and a domain-agnostic core | Accepted |
 | [012](012-model-providers.md) | Local e5 embeddings, local Gemma 4 LLM (llama.cpp) | Accepted |

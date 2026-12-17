@@ -7,6 +7,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from knowledge_platform.contracts import (
@@ -16,13 +17,26 @@ from knowledge_platform.contracts import (
     RetrievalConfig,
     SearchMode,
     SectionRef,
+    SectionView,
+    VersionInfo,
 )
+from knowledge_platform.db import models
 from knowledge_platform.retrieval.bm25 import Bm25Indexes
-from knowledge_platform.retrieval.common import evidence_rows, section_paths
+from knowledge_platform.retrieval.common import (
+    DESCENDANTS_SQL,
+    evidence_rows,
+    section_paths,
+    valid_on,
+)
 from knowledge_platform.retrieval.fusion import reciprocal_rank_fusion
 from knowledge_platform.retrieval.query import expand_query
 from knowledge_platform.retrieval.rerank import Reranker, rerankers
-from knowledge_platform.retrieval.search import exact_search, lexical_search, vector_search
+from knowledge_platform.retrieval.search import (
+    exact_search,
+    lexical_search,
+    section_chunks,
+    vector_search,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +131,81 @@ class HybridRetriever:
                 expanded.append(_evidence(parents[parent_id], paths, item.score))
         return expanded
 
+    def section(
+        self, level: str, label: str, domain: DomainConfig, *, on_date: date
+    ) -> list[Evidence]:
+        """The passages of one section (with its subsections) valid on `on_date`, in document
+        order; empty if there is no such section."""
+        with self.sessions() as session:
+            ids = section_chunks(session, [(level, label.lower())], domain, on_date)
+            rows = evidence_rows(session, ids)
+            paths = section_paths(session, [r.section_id for r in rows.values()], domain)
+        return [_evidence(rows[i], paths, EXACT_MATCH_SCORE) for i in ids]
+
+    def section_view(self, section_id: UUID, domain: DomainConfig) -> SectionView | None:
+        """A stored section and all its subsections as one text; None outside the domain."""
+        with self.sessions() as session:
+            found = session.execute(
+                select(models.Section, models.DocumentVersion, models.Document.title)
+                .join(
+                    models.DocumentVersion,
+                    models.DocumentVersion.id == models.Section.document_version_id,
+                )
+                .join(models.Document, models.Document.id == models.DocumentVersion.document_id)
+                .where(models.Section.id == section_id, models.Document.domain_id == domain.id)
+            ).first()
+            if found is None:
+                return None
+            section, version, title = found
+            subtree = session.scalars(DESCENDANTS_SQL, {"ids": [section_id]}).all()
+            parts = session.scalars(
+                select(models.Section)
+                .where(models.Section.id.in_(subtree))
+                .order_by(models.Section.position)
+            ).all()
+            path = section_paths(session, [section_id], domain)[section_id]
+        text = "\n\n".join(
+            "\n".join(
+                line
+                for line in (
+                    " ".join(p for p in (part.label, part.title) if p),
+                    part.normalised_text,
+                )
+                if line
+            )
+            for part in parts
+        )
+        return SectionView(
+            id=section.id,
+            document_title=title,
+            version_label=version.version_label,
+            section_path=path,
+            text=text,
+            page_start=section.page_start,
+            source_url=version.source_url,
+        )
+
+    def versions(self, domain: DomainConfig, on_date: date) -> list[VersionInfo]:
+        """The document versions valid on `on_date`; never extrapolated past their validity."""
+        with self.sessions() as session:
+            rows = session.execute(
+                select(models.Document.title, models.DocumentVersion)
+                .join(
+                    models.DocumentVersion, models.DocumentVersion.document_id == models.Document.id
+                )
+                .where(models.Document.domain_id == domain.id, valid_on(on_date))
+                .order_by(models.Document.title)
+            ).all()
+        return [
+            VersionInfo(
+                document_title=title,
+                version_label=v.version_label,
+                valid_from=v.valid_from,
+                valid_until=v.valid_until,
+            )
+            for title, v in rows
+        ]
+
     def _rerank(
         self, name: str, query: str, ranked: list[UUID], rows: dict[UUID, Any], depth: int
     ) -> list[UUID]:
@@ -131,6 +220,7 @@ class HybridRetriever:
 def _evidence(row: Any, paths: dict[UUID, list[SectionRef]], score: float) -> Evidence:
     return Evidence(
         chunk_id=row.chunk_id,
+        section_id=row.section_id,
         document_version_id=row.document_version_id,
         document_title=row.document_title,
         version_label=row.version_label,
