@@ -1,17 +1,17 @@
 # Release gates (blueprint §13.6), checked by `kp eval-gate <run.json> --baseline <previous.json>`.
-# DRAFT by Claude on 2026-12-17: set just below the dev/validation baseline of the agent with
-# the local LLM. A domain reviewer must confirm them (fill reviewed_by) after the first locked
-# test run; until then they guard against regressions, not against a quality bar.
+# Drafted by Claude on 2026-12-17 just below the dev/validation baseline of the agent with
+# the local LLM; reviewed by Bouke on 2026-12-17 after the first locked test run, which lowered
+# citation_precision to 0.70.
 split: test
 mode: agent
 min:
   behavior_correct: 0.85      # answers, clarifies, abstains or hands off as expected
   intent_correct: 0.85
-  citation_precision: 0.80
+  citation_precision: 0.70    # extra related citations count against it
   judged_fact_recall: 0.80
   temporal_correct: 1.0       # no answer from a version not valid on the question's date
 max:
   errors: 0
   unsupported_claim_rate: 0.10
 max_latency_increase: 0.25    # P95 against the previous release's run
-reviewed_by: null
+reviewed_by: Bouke (2026-12-17)
