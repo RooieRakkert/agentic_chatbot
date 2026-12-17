@@ -58,6 +58,8 @@ jobs:
         run: docker build -t knowledge-platform:${{ github.sha }} .
       - name: Scan the image (fail on fixable critical vulnerabilities)
         run: >-
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          -v "$PWD/.github/trivy-secret.yaml:/trivy-secret.yaml:ro" aquasec/trivy:latest
           image --exit-code 1 --severity CRITICAL --ignore-unfixed --no-progress
+          --secret-config /trivy-secret.yaml
           knowledge-platform:${{ github.sha }}
