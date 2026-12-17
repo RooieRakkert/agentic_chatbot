@@ -1,0 +1,58 @@
+# Alert rules (blueprint §17.3, P6.C.5). Thresholds are starting points from the 2026-12-17
+# load test (8 users, p95 37 s on one GPU); tune them after a few weeks of real use.
+# Every alert names a runbook. Rate windows avoid alerting on single transient errors.
+# Firing alerts show in Prometheus (Alerts tab) and Grafana; sending them to mail or chat needs
+# an Alertmanager, which is not part of this stack yet.
+groups:
+  - name: knowledge-platform
+    rules:
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: The API does not answer metric scrapes.
+          runbook_url: https://github.com/RooieRakkert/agentic_chatbot/blob/master/docs/runbooks/deploy.md
+
+      - alert: ApiErrorRateHigh
+        expr: |
+          sum(rate(kp_http_requests_total{status=~"5.."}[10m]))
+            / clamp_min(sum(rate(kp_http_requests_total[10m])), 1e-9) > 0.05
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: More than 5% of API requests fail with a server error.
+          runbook_url: https://github.com/RooieRakkert/agentic_chatbot/blob/master/docs/runbooks/incident.md
+
+      - alert: ChatLatencyHigh
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(kp_chat_latency_seconds_bucket[15m]))) > 60
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: P95 time to answer is above 60 s.
+          runbook_url: https://github.com/RooieRakkert/agentic_chatbot/blob/master/docs/runbooks/incident.md
+
+      - alert: ModelFailures
+        expr: increase(kp_llm_errors_total[15m]) > 3
+        labels: {severity: warning}
+        annotations:
+          summary: Chat turns are failing on the language model.
+          runbook_url: https://github.com/RooieRakkert/agentic_chatbot/blob/master/docs/runbooks/incident.md
+
+      - alert: ChatsRejected
+        expr: sum(increase(kp_chat_rejected_total[15m])) > 20
+        labels: {severity: info}
+        annotations:
+          summary: Many chat turns were refused (rate limit or overload); capacity may be short.
+          runbook_url: https://github.com/RooieRakkert/agentic_chatbot/blob/master/docs/runbooks/incident.md
+
+      - alert: EmptySearchesHigh
+        expr: |
+          sum(rate(kp_retrieval_empty_total[30m]))
+            / clamp_min(sum(rate(kp_retrieval_stage_seconds_count{stage="embed"}[30m])), 1e-9) > 0.2
+        for: 30m
+        labels: {severity: info}
+        annotations:
+          summary: More than 20% of searches find no evidence; check the published corpus.
+          runbook_url: https://github.com/RooieRakkert/agentic_chatbot/blob/master/docs/runbooks/corpus.md

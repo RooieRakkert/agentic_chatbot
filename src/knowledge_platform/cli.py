@@ -139,6 +139,10 @@ def evaluate(
     ] = None,
     judge: Annotated[bool, typer.Option(help="Also grade answers with the LLM judge.")] = False,
     limit: Annotated[int | None, typer.Option(help="Only the first N cases.")] = None,
+    gate: Annotated[
+        bool,
+        typer.Option(help="Check the release gates against the previous run; exit 1 on failure."),
+    ] = False,
 ) -> None:
     """Evaluate a configuration on a domain's gold dataset; writes JSON + Markdown reports."""
     import os
@@ -198,6 +202,13 @@ def evaluate(
         if not name.startswith("latency"):
             typer.echo(f"  {name:<28} {value:.3f}")
     typer.echo(f"EVALUATED  {run.case_count} case(s) -> {md_path} and {json_path.name}")
+    if gate:
+        from knowledge_platform.evaluation.reports import load_run
+
+        earlier = sorted(
+            p for p in json_path.parent.glob(f"*-{split}-{mode}.json") if p != json_path
+        )
+        _check_gates(run, domain_dir, load_run(earlier[-1]) if earlier else None)
 
 
 @app.command("eval-compare")
@@ -209,10 +220,6 @@ def eval_compare(
     from knowledge_platform.evaluation.reports import compare, load_run
 
     typer.echo(compare(load_run(before), load_run(after)))
-
-
-if __name__ == "__main__":
-    app()
 
 
 @app.command()
@@ -298,3 +305,39 @@ def _release_action(action: Any, verb: str) -> None:
         typer.echo(f"FAILED  {exc}", err=True)
         raise typer.Exit(1) from None
     typer.echo(f"{verb}  {info.label}")
+
+
+@app.command("eval-gate")
+def eval_gate(
+    run: Annotated[Path, typer.Argument(help="Evaluation run (JSON) of a release candidate.")],
+    baseline: Annotated[
+        Path | None, typer.Option(help="Previous release's run, for the latency check.")
+    ] = None,
+) -> None:
+    """Check a run against the domain's release gates (evals/gates.yaml); exit 1 if it fails."""
+    from knowledge_platform.evaluation.reports import load_run
+
+    candidate = load_run(run)
+    _, domain_dir = _load(candidate.domain_id)
+    _check_gates(candidate, domain_dir, load_run(baseline) if baseline else None)
+
+
+def _check_gates(candidate: Any, domain_dir: Path, baseline: Any) -> None:
+    from knowledge_platform.evaluation.gates import check, load_gates
+
+    gates_file = domain_dir / "evals" / "gates.yaml"
+    if not gates_file.is_file():
+        typer.echo(f"FAILED  {gates_file} missing: no release without documented gates", err=True)
+        raise typer.Exit(1)
+    failures = check(candidate, load_gates(gates_file), baseline)
+    against = f" (baseline {baseline.run_id})" if baseline else ""
+    for failure in failures:
+        typer.echo(f"GATE    {failure}", err=True)
+    if failures:
+        typer.echo(f"FAILED  {candidate.run_id}: {len(failures)} gate(s)", err=True)
+        raise typer.Exit(1)
+    typer.echo(f"PASSED  {candidate.run_id}{against}")
+
+
+if __name__ == "__main__":
+    app()

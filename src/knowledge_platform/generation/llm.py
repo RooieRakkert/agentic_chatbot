@@ -6,7 +6,9 @@
 """
 
 import logging
-from collections.abc import Sequence
+import time
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from typing import Any
 
 import anthropic
@@ -17,10 +19,13 @@ from anthropic.types.beta import (
     BetaOutputConfigParam,
     BetaUserMessageParam,
 )
+from opentelemetry.trace import Span
 
 from knowledge_platform.config import get_settings
 from knowledge_platform.contracts import LLMClient, LLMError, Message
 from knowledge_platform.domains.plugins import Registry
+from knowledge_platform.observability.metrics import LLM_LATENCY, LLM_TOKENS
+from knowledge_platform.observability.tracing import span
 
 log = logging.getLogger(__name__)
 
@@ -58,15 +63,18 @@ class AnthropicLLM:
         if json_schema is not None:
             output_config["format"] = {"type": "json_schema", "schema": json_schema}
         try:
-            response = self._client.beta.messages.create(
-                model=self.model_name,
-                max_tokens=16000,
-                system=system,
-                messages=[_message(m) for m in messages],
-                output_config=output_config,
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
-            )
+            with _model_call(self.model_name) as current:
+                response = self._client.beta.messages.create(
+                    model=self.model_name,
+                    max_tokens=16000,
+                    system=system,
+                    messages=[_message(m) for m in messages],
+                    output_config=output_config,
+                    betas=[FALLBACK_BETA],
+                    fallbacks="default",
+                )
+                _usage(current, self.model_name, response.usage.input_tokens, "input")
+                _usage(current, self.model_name, response.usage.output_tokens, "output")
         except anthropic.APIConnectionError as exc:
             raise LLMError(f"LLM provider unreachable: {exc}") from exc
         except anthropic.APIStatusError as exc:
@@ -76,6 +84,23 @@ class AnthropicLLM:
         if response.stop_reason == "max_tokens":
             raise LLMError("the answer was cut off (max_tokens)")
         return "".join(block.text for block in response.content if block.type == "text")
+
+
+@contextmanager
+def _model_call(model: str) -> Iterator[Span]:
+    started = time.perf_counter()
+    try:
+        with span("llm.complete", **{"gen_ai.request.model": model}) as current:
+            yield current
+    finally:
+        LLM_LATENCY.labels(model).observe(time.perf_counter() - started)
+
+
+def _usage(current: Span, model: str, tokens: object, kind: str) -> None:
+    """Token count on the trace span and the Prometheus counter, when the provider gives it."""
+    if isinstance(tokens, int):
+        current.set_attribute(f"gen_ai.usage.{kind}_tokens", tokens)
+        LLM_TOKENS.labels(model, kind).inc(tokens)
 
 
 def _message(message: Message) -> BetaMessageParam:
@@ -117,10 +142,14 @@ class OpenAICompatibleLLM:
                 "json_schema": {"name": "reply", "schema": json_schema, "strict": True},
             }
         try:
-            response = httpx.post(self._url, json=body, timeout=self._timeout)
-            response.raise_for_status()
-            reply = response.json()
-            choice = reply["choices"][0]
+            with _model_call(self.model_name) as current:
+                response = httpx.post(self._url, json=body, timeout=self._timeout)
+                response.raise_for_status()
+                reply = response.json()
+                choice = reply["choices"][0]
+                usage = reply.get("usage") or {}
+                _usage(current, self.model_name, usage.get("prompt_tokens"), "input")
+                _usage(current, self.model_name, usage.get("completion_tokens"), "output")
         except httpx.HTTPError as exc:
             raise LLMError(f"LLM server error at {self._url}: {exc}") from exc
         except (ValueError, KeyError, IndexError) as exc:

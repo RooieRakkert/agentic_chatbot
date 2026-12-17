@@ -12,8 +12,8 @@
 
 - [x] P6.A.1 PR pipeline: lint, typecheck, unit, integration (service containers), dependency scan — lint, mypy, domain validation, unit + integration on a Postgres service container, pip-audit
 - [x] P6.A.2 Docker image build + container scan; immutable tags — image built per commit (sha tag) and scanned with Trivy (fixable criticals fail)
-- [ ] P6.A.3 Release pipeline: migrate → deploy → smoke tests → locked eval → promote — manual for now: `docs/runbooks/deploy.md`
-- [ ] P6.A.4 Release gates from blueprint §13.6 wired to eval reports
+- [x] P6.A.3 Release pipeline: migrate → deploy → smoke tests → locked eval → promote — `scripts/release.py` (backup → deploy → smoke test → locked eval + gates per domain → corpus release publish); stops at the first failing step
+- [x] P6.A.4 Release gates from blueprint §13.6 wired to eval reports — `domains/<id>/evals/gates.yaml` (draft thresholds from the baseline, reviewer to confirm), `kp eval --gate`, `kp eval-gate`
 
 ## Workstream B — Identity & security  *(owns: `api/auth/`, `security/`)*
 
@@ -27,14 +27,14 @@
 ## Workstream C — Observability  *(owns: `observability/`, `infra/`, `docker-compose.observability.yml`)*  — logging can start after Phase 2
 
 - [x] P6.C.1 Structured JSON logging with request/trace IDs — JSON lines with request id (`KP_LOG_FORMAT=json` in Docker)
-- [ ] P6.C.2 Langfuse: agent traces, prompt versions, token cost, eval scores
-- [ ] P6.C.3 OpenTelemetry spans per blueprint §17.1 (avoid duplicating Langfuse)
-- [ ] P6.C.4 Prometheus metrics + Grafana dashboards (app, agent, retrieval, cost, ingestion) — partly: Prometheus metrics labelled by domain on `/metrics`; no Prometheus/Grafana containers or dashboards yet
-- [ ] P6.C.5 Actionable alerts with runbook links
+- [x] P6.C.2 Langfuse: agent traces, prompt versions, token cost, eval scores — not adopted (ADR-018): traces via OpenTelemetry, prompt versions and eval scores in run files, tokens on spans and in Prometheus
+- [x] P6.C.3 OpenTelemetry spans per blueprint §17.1 (avoid duplicating Langfuse) — `KP_OTEL_ENDPOINT`; spans for HTTP, agent steps, retrieval stages, model and tool calls; trace id in the response and stored message
+- [x] P6.C.4 Prometheus metrics + Grafana dashboards (app, agent, retrieval, cost, ingestion) — `docker-compose.observability.yml`, dashboard `infra/grafana/dashboards/knowledge-platform.json`; ingestion (CLI jobs) stays on QA reports and the admin page
+- [x] P6.C.5 Actionable alerts with runbook links — `infra/prometheus/alerts.yml` (6 rules, `promtool` checked); delivery needs an Alertmanager on the production host
 
 ## Workstream D — Infrastructure  *(owns: `docker-compose*.yml`, `infra/`, `workers/`)*
 
-- [ ] P6.D.1 `MinioBlobStore` implementation; migrate blobs; local store kept for tests
+- [ ] P6.D.1 `MinioBlobStore` implementation; migrate blobs; local store kept for tests — deferred: on one host the blobs live on a backed-up volume; `BlobStore` is the seam when a second host or object storage is needed
 - [ ] P6.D.2 Background ingestion/eval worker (Redis + one queue lib — ADR) only if long jobs block the API — not needed so far: ingestion and evaluation run as CLI jobs, not in the API
 - [x] P6.D.3 Pinned images, non-root, resource limits, internal network, no public DB/Redis/MinIO ports — images pinned, non-root, memory limits, ports on 127.0.0.1 locally; the production overlay publishes only the proxy
 - [x] P6.D.4 Caddy/Traefik TLS reverse proxy — Caddy in `docker-compose.prod.yml` (config validated; not run as a full stack yet)
@@ -43,8 +43,8 @@
 
 ## Workstream E — Resilience & runbooks  *(owns: `tests/load/`, `docs/runbooks/`)*
 
-- [ ] P6.E.1 Load test: concurrent chat; bounded concurrency with controlled 429/503 — script `tests/load/chat_load.py` ready; overload behaviour covered by `test_overload_is_a_controlled_503`; measurement against the stack still to run
-- [ ] P6.E.2 Failure tests: LLM timeout, embedding slowdown, Redis/DB outage, worker crash, API restart mid-conversation — partly: LLM outage (503) and overload tests; DB outage / restart mid-conversation not yet
+- [x] P6.E.1 Load test: concurrent chat; bounded concurrency with controlled 429/503 — 2026-12-17: 8 users × 2 questions, 16/16 OK, p95 37 s on one GPU; overload covered by `test_overload_is_a_controlled_503`
+- [x] P6.E.2 Failure tests: LLM timeout, embedding slowdown, Redis/DB outage, worker crash, API restart mid-conversation — LLM outage, overload, DB outage (503 `database_unavailable`), restart mid-conversation (`tests/integration/test_failures.py`); no Redis or worker in this design
 - [x] P6.E.3 Runbooks: deploy, rollback, corpus refresh, incident investigation from a trace — `docs/runbooks/`
 - [x] P6.E.4 Admin UI page: ingestion runs, corpus releases, eval comparisons, review queue (Streamlit, admin role only) — `frontend/pages/admin.py`: hand-off queue, ingestion runs
 
@@ -55,7 +55,7 @@
 - [x] Security test suite passes
 - [x] No internal data service is publicly exposed
 - [x] A backup has been restored in a documented test
-- [ ] Latency and error behaviour measured under load
+- [x] Latency and error behaviour measured under load
 - [x] An operator can diagnose a failed request from its trace
 - [ ] **Extensibility checkpoint** ticked
 

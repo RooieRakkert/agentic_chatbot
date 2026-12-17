@@ -19,3 +19,4 @@ decision; supersede rather than rewrite an accepted ADR.
 | [015](015-evaluation-results-as-files.md) | Evaluation datasets and results as files | Accepted |
 | [016](016-auth-and-limits.md) | OIDC bearer tokens, in-process limits | Accepted |
 | [017](017-second-domain.md) | Second domain, and what it changed in the core | Accepted |
+| [018](018-observability.md) | Tracing, metrics, dashboards and alerts | Accepted |

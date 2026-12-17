@@ -6,6 +6,7 @@ Every error has the same body, with a stable machine-readable code:
 
 import logging
 import threading
+import time
 import uuid
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Literal
@@ -16,6 +17,7 @@ from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from knowledge_platform.api.auth import RANK, Authenticator, AuthError, authenticator_from
 from knowledge_platform.api.limits import RateLimiter
@@ -36,6 +38,8 @@ from knowledge_platform.observability.logging import request_id as log_request_i
 from knowledge_platform.observability.metrics import (
     CHAT_REJECTED,
     CHATS_IN_FLIGHT,
+    HTTP_LATENCY,
+    HTTP_REQUESTS,
     LLM_ERRORS,
 )
 
@@ -53,6 +57,7 @@ class ErrorCode:
     RATE_LIMITED = "rate_limited"
     BUSY = "busy"
     LLM_UNAVAILABLE = "llm_unavailable"
+    DATABASE_UNAVAILABLE = "database_unavailable"
     INTERNAL = "internal_error"
 
 
@@ -122,11 +127,16 @@ def create_app(service: ChatService, authenticator: Authenticator | None = None)
     async def _call(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
+        started = time.perf_counter()
         try:
-            return await call_next(request)
+            response = await call_next(request)
         except Exception:
             log.exception("unhandled error (request %s)", request.state.request_id)
-            return _error(request, 500, ErrorCode.INTERNAL, "internal error")
+            response = _error(request, 500, ErrorCode.INTERNAL, "internal error")
+        route = getattr(request.scope.get("route"), "path", "unmatched")  # template: no ids
+        HTTP_REQUESTS.labels(route, str(response.status_code)).inc()
+        HTTP_LATENCY.labels(route).observe(time.perf_counter() - started)
+        return response
 
     @app.exception_handler(NotFoundError)
     async def not_found(request: Request, exc: NotFoundError) -> JSONResponse:
@@ -137,6 +147,13 @@ def create_app(service: ChatService, authenticator: Authenticator | None = None)
         LLM_ERRORS.inc()
         log.warning("LLM error (request %s): %s", request.state.request_id, exc)
         return _error(request, 503, ErrorCode.LLM_UNAVAILABLE, "The answer service is unavailable.")
+
+    @app.exception_handler(OperationalError)
+    async def database_down(request: Request, exc: OperationalError) -> JSONResponse:
+        log.warning("database error (request %s): %s", request.state.request_id, exc.orig)
+        return _error(
+            request, 503, ErrorCode.DATABASE_UNAVAILABLE, "The service is temporarily unavailable."
+        )
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:

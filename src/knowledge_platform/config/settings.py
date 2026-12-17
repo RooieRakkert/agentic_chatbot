@@ -66,6 +66,7 @@ class Settings(BaseSettings):
     api_url: str = "http://localhost:8000"
     log_level: str = "INFO"
     log_format: Literal["json", "text"] = "text"  # json in Docker: one object per line
+    otel_endpoint: str | None = None  # OTLP/HTTP collector, e.g. http://jaeger:4318 (ADR-018)
 
     # Sign-in (ADR-016). dev trusts X-User-Id/X-User-Role headers: local development only.
     auth_mode: Literal["dev", "oidc"] = "dev"

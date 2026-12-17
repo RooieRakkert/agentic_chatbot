@@ -46,6 +46,7 @@ from knowledge_platform.observability.metrics import (
     CITATIONS,
     TOOL_CALLS,
 )
+from knowledge_platform.observability.tracing import current_trace_id
 
 log = logging.getLogger(__name__)
 
@@ -95,9 +96,11 @@ class ChatService:
             answer = result.answer
             response.intent = result.intent
             response.workflow = result.workflow
+            response.trace_id = current_trace_id()
             labels = dict.fromkeys(v.version_label for v in result.versions)
             response.version_label = ", ".join(labels) or None
             trace = {
+                "trace_id": response.trace_id,
                 "standalone_question": result.standalone_question,
                 "tool_calls": [c.model_dump() for c in result.tool_calls],
             }

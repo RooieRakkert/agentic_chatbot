@@ -21,6 +21,13 @@ the UI shows it in error messages.
 5. **Metrics.** `curl.exe -s http://localhost:8000/metrics` (internal only):
    `kp_chat_requests_total` by domain, status and intent; `kp_chat_rejected_total` (rate limit,
    busy); `kp_llm_errors_total`; `kp_tool_calls_total{ok="false"}`.
-6. **LLM down** (`llm_unavailable` errors): `docker compose logs llm`, then
+   With the monitoring overlay (ADR-018) the Grafana dashboard at http://localhost:3000 shows
+   the same over time.
+6. **Trace.** With tracing on, `payload->>'trace_id'` of the stored answer (also in the chat
+   response) opens the request in Jaeger: http://localhost:16686/trace/<trace id>. Each agent
+   step, retrieval stage, model call and tool call is a span with its duration.
+7. **Database down** (`database_unavailable` errors, `/health/ready` 503): `docker compose ps
+   postgres`, `docker compose logs postgres`; the API recovers by itself once it is back.
+8. **LLM down** (`llm_unavailable` errors): `docker compose logs llm`, then
    `docker compose restart llm` (loading the model takes about 20 s).
-7. Turn a confirmed wrong answer into a gold case in `domains/<id>/evals/dev.jsonl`.
+9. Turn a confirmed wrong answer into a gold case in `domains/<id>/evals/dev.jsonl`.

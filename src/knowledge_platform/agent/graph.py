@@ -46,6 +46,7 @@ from knowledge_platform.contracts.agent import (
 )
 from knowledge_platform.generation.answer import Answer, abstain
 from knowledge_platform.generation.pipeline import AnswerPipeline
+from knowledge_platform.observability.tracing import traced
 from knowledge_platform.retrieval.search import cited_references
 
 log = logging.getLogger(__name__)
@@ -405,7 +406,7 @@ def build_graph() -> Any:
         generate,
         validate,
     ):
-        graph.add_node(node.__name__, node)
+        graph.add_node(node.__name__, traced(f"agent.{node.__name__}")(node))
     graph.add_edge(START, "understand")
     graph.add_edge("understand", "resolve_version")
     graph.add_conditional_edges(

@@ -1,6 +1,10 @@
 # Deploy and roll back the application
 
 ## Deploy
+
+`scripts/release.py` runs steps 2-5 and the corpus promotion in one go and stops at the first
+failure (`--dry-run` shows the commands). By hand:
+
 1. `git pull` the release tag.
 2. Back up first: `uv run python scripts/backup.py --verify` (see [backup-restore](backup-restore.md)).
 3. `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait`.

@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: knowledge-platform
+    folder: Knowledge platform
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

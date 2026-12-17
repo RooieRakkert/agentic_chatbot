@@ -10,6 +10,7 @@ from knowledge_platform.domains import discover_domain_dirs, load_domain
 from knowledge_platform.embedding import embedders
 from knowledge_platform.generation.llm import llms
 from knowledge_platform.observability.logging import configure_logging
+from knowledge_platform.observability.tracing import configure_tracing
 from knowledge_platform.retrieval import HybridRetriever
 
 
@@ -26,4 +27,9 @@ def build() -> FastAPI:
         domains=domains,
         settings=settings,
     )
-    return create_app(service)
+    app = create_app(service)
+    if configure_tracing(settings.otel_endpoint):
+        from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+
+        FastAPIInstrumentor.instrument_app(app, excluded_urls="health/.*,metrics")
+    return app

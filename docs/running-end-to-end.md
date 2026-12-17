@@ -117,6 +117,22 @@ uv run uvicorn knowledge_platform.api.main:build --factory --reload   # terminal
 uv run streamlit run frontend/app.py                                    # terminal 2
 ```
 
+## Monitoring (optional)
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d
+```
+
+Grafana (dashboard): http://localhost:3000 · Jaeger (one trace per chat turn):
+http://localhost:16686 · Prometheus (metrics, alert rules): http://localhost:9090/alerts.
+See ADR-018.
+
+## Releasing
+
+`uv run python scripts/release.py --label <date>` backs up, deploys, smoke-tests, runs the
+locked test evaluation of every domain against its release gates (`domains/<id>/evals/gates.yaml`)
+and only then publishes a corpus release per domain. `--dry-run` prints the steps.
+
 ## When something is off
 
 - `llm` unhealthy: `docker compose logs llm`. "failed to open" means the weights are missing

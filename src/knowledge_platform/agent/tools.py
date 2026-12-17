@@ -2,6 +2,7 @@
 input, a minimum role and a timeout. The agent reaches data only through `ToolBox.call`, which
 enforces the domain's allowlist and the caller's role on every call."""
 
+import contextvars
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -32,6 +33,7 @@ from knowledge_platform.contracts.agent import (
     SEARCH_KNOWLEDGE,
 )
 from knowledge_platform.db import models
+from knowledge_platform.observability.tracing import span
 
 ROLE_RANK = {Role.USER: 0, Role.CURATOR: 1, Role.ADMIN: 2}
 
@@ -98,10 +100,19 @@ class ToolBox:
         """Run one tool. Raises ToolError when it is not allowed here, the arguments are
         invalid, it fails or it exceeds its timeout. Every attempt is recorded in `calls`."""
         started = time.perf_counter()
+        with span(f"tool.{name}") as current:
+            result = self._call(name, arguments, context, started)
+            current.set_attribute("tool.ok", self.calls[-1].ok)
+            return result
+
+    def _call(
+        self, name: str, arguments: dict[str, Any], context: ToolContext, started: float
+    ) -> Any:
         try:
             tool = self._allowed(name, context)
             args = tool.args.model_validate(arguments)
-            future = _POOL.submit(tool.run, args, context)
+            # copy_context: the tool thread stays inside the caller's trace
+            future = _POOL.submit(contextvars.copy_context().run, tool.run, args, context)
             result = future.result(timeout=tool.timeout_seconds)
         except FutureTimeout:
             return self._fail(name, started, "timed out")

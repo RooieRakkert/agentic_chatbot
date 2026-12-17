@@ -21,6 +21,8 @@ from knowledge_platform.contracts import (
     VersionInfo,
 )
 from knowledge_platform.db import models
+from knowledge_platform.observability.metrics import RETRIEVAL_EMPTY, RETRIEVAL_STAGE
+from knowledge_platform.observability.tracing import record_stage
 from knowledge_platform.retrieval.bm25 import Bm25Indexes
 from knowledge_platform.retrieval.common import (
     DESCENDANTS_SQL,
@@ -58,6 +60,9 @@ class HybridRetriever:
 
         def timed[T](stage: str, result: T, started: float) -> T:
             timings[stage] = round((time.perf_counter() - started) * 1000, 1)
+            found = len(result) if isinstance(result, list) else None
+            record_stage(f"retrieval.{stage}", started, **{"retrieval.results": found})
+            RETRIEVAL_STAGE.labels(stage).observe(time.perf_counter() - started)
             return result
 
         started = time.perf_counter()
@@ -102,6 +107,8 @@ class HybridRetriever:
             chosen = (exact + ranked)[: config.k]
             paths = section_paths(session, [rows[c].section_id for c in chosen], domain)
         logger.debug("retrieval timings (ms): %s", timings)
+        if not chosen:
+            RETRIEVAL_EMPTY.labels(domain.id).inc()
         return [
             _evidence(
                 rows[chunk_id],
