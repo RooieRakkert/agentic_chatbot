@@ -1,6 +1,7 @@
 # Everyday words <-> CAO terms, for full-text search (schema: contracts.Vocabulary).
 # A question containing any term of a group also searches for the other terms; the
 # question's own words always stay. Terms match as whole words, case-insensitively.
+# Reviewed by Bouke (domain reviewer) on 2026-12-17.
 synonyms:
   # Work and schedules
   - [rooster, roosteren, dienstrooster, arbeids- en rusttijdenpatroon]

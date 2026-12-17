@@ -23,7 +23,7 @@
 ## Workstream B — Enrichment  *(owns: `ingestion/enrichment.py`, `domains/cao_ziekenhuizen/vocabulary.yaml`)*
 
 - [x] P4.B.1 Generic vocabulary loader (synonyms, abbreviations) from domain pack — `vocabulary.yaml` loaded into `DomainConfig.vocabulary`, validated
-- [x] P4.B.2 CAO vocabulary: everyday ↔ formal terms (kerst → feestdag, extra betaald → toeslag, …) — 63 term groups; needs the same expert review as the gold set
+- [x] P4.B.2 CAO vocabulary: everyday ↔ formal terms (kerst → feestdag, extra betaald → toeslag, …) — 63 term groups; reviewed and approved by Bouke on 2026-12-17
 - [ ] P4.B.3 Numeric/date/percentage entity extraction into `chunk_terms` (provenance: extracted vs inferred) — deferred: no failing gold case needs it
 - [ ] P4.B.4 Cross-reference extraction ("zie artikel …") using domain identifier patterns — deferred: no failing gold case needs it
 
@@ -31,7 +31,7 @@
 
 - [x] P4.C.1 Reciprocal Rank Fusion
 - [x] P4.C.2 `Reranker` protocol + cross-encoder implementation (TEI or managed) — local sentence-transformers cross-encoder, off by default (CPU latency, ADR-004)
-- [ ] P4.C.3 Parent / adjacent-section expansion within token budget — deferred: parent chunks exist; measure in a full-answer experiment first
+- [x] P4.C.3 Parent / adjacent-section expansion within token budget — `retrieval.parent_context`, on for the CAO: facts (judge) dev 0.94 → 0.98, unsupported claims 9.6% → 6.3% (ADR-003)
 - [x] P4.C.4 Dedup + evidence diversity rules — dedup across exact and fused results; no diversity rule yet (no measured need)
 
 ## Workstream D — Query processing  *(owns: `retrieval/query.py`)*
@@ -42,9 +42,9 @@
 ## Integration & experiments
 
 - [x] P4.I.1 Wire the full hybrid pipeline behind config flags
-- [ ] P4.I.2 Experiments on validation split: vector-only, lexical-only, hybrid RRF, +rerank, +expansion, +rewriting, chunking variants (structural vs fixed window) — done for vector / lexical / hybrid / vocabulary / two rerankers (ADR-004); chunking variants still open
+- [x] P4.I.2 Experiments on validation split: vector-only, lexical-only, hybrid RRF, +rerank, +expansion, +rewriting, chunking variants (structural vs fixed window) — done for vector / lexical / hybrid / vocabulary / two rerankers (ADR-004); chunking: paragraph vs article chunks vs parent context (ADR-003); fixed windows not tried (they break article/lid citations)
 - [x] P4.I.3 Latency per stage recorded alongside quality — retrieval and answer latency p50/p95 in every report; per-stage timings in debug logs
-- [ ] P4.I.4 Choose default config; write ADR-003 (chunking) and ADR-004 (hybrid + RRF) with the numbers — default chosen and ADR-004 written; ADR-003 (chunking) waits for the chunking experiment
+- [x] P4.I.4 Choose default config; write ADR-003 (chunking) and ADR-004 (hybrid + RRF) with the numbers — ADR-003 and ADR-004 written; default: hybrid + vocabulary + parent context, no reranker
 - [x] ~~P4.I.5 HNSW index only if measurements show a need; compare recall before/after~~ not needed: the exact vector scan over ~1,000 chunks is part of a 120 ms retrieval
 
 ---
@@ -66,5 +66,8 @@ Results and the decision: [ADR-004](../docs/adr/004-hybrid-retrieval.md). Defaul
 validation 0.857 → 0.893, at 131 ms p50. The bge cross-encoder gives the best ranking (dev MRR
 0.929) but costs 4 s on CPU; turn it on when it can share the GPU.
 
-Open in this phase: chunking variants + ADR-003 (P4.I.2/I.4), parent expansion (P4.C.3),
-entity and cross-reference extraction (P4.B.3/B.4), LLM query rewriting (P4.D.2).
+Parent context (ADR-003) then raised the share of expected facts in answers (judge) to 0.975 on
+dev and 0.909 on validation, with unsupported claims down to about 6%.
+
+Deferred, because no measured failure needs them yet: a dedicated exact path for amounts
+(P4.A.2), entity and cross-reference extraction (P4.B.3/B.4), LLM query rewriting (P4.D.2).

@@ -41,3 +41,15 @@ def test_hybrid_keeps_exact_references_first_and_fills_k(service: ChatService) -
 def test_only_versions_valid_on_the_date(service: ChatService) -> None:
     for evidence in search(service, "yearly fee", mode=SearchMode.HYBRID, k=8):
         assert evidence.version_label == "2025"
+
+
+def test_parent_context_widens_and_merges(service: ChatService) -> None:
+    domain = service.domains["_fixture"]
+    found = search(service, "rule B1 and rule B2", k=2)
+    assert labels(found) == ["B1", "B2"]
+    widened = service.retriever.with_parent_context(found, domain)
+    assert len(widened) == 1  # both rules sit in part II
+    assert labels(widened) == ["II"]
+    assert "Rule B1" in widened[0].text
+    assert "Rule B2" in widened[0].text
+    assert widened[0].score == found[0].score

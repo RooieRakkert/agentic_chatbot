@@ -5,7 +5,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, and_, or_, select, text
+from sqlalchemy import ColumnElement, Select, and_, null, or_, select, text
 from sqlalchemy.orm import Session
 
 from knowledge_platform.contracts import ChunkRole, DomainConfig, SectionRef
@@ -57,13 +57,20 @@ def valid_on(on_date: date) -> ColumnElement[bool]:
 
 
 def evidence_rows(
-    session: Session, chunk_ids: list[UUID], query_vector: list[float], model: str
+    session: Session,
+    chunk_ids: list[UUID],
+    query_vector: list[float] | None = None,
+    model: str = "",
 ) -> dict[UUID, Any]:
     """Citation fields of the given chunks, and their cosine similarity to the query
-    (None for a chunk without an embedding from `model`)."""
+    (None without a query, or for a chunk without an embedding from `model`)."""
     version = models.DocumentVersion
     embedding = models.ChunkEmbedding
-    similarity = 1 - embedding.embedding.cosine_distance(query_vector)
+    similarity = (
+        1 - embedding.embedding.cosine_distance(query_vector)
+        if query_vector is not None
+        else null()
+    )
     statement = (
         select(
             models.Chunk.id.label("chunk_id"),
@@ -72,6 +79,7 @@ def evidence_rows(
             models.Chunk.page_end,
             models.Chunk.section_id,
             models.Chunk.document_version_id,
+            models.Chunk.parent_chunk_id,
             models.Document.title.label("document_title"),
             version.version_label,
             version.source_url,

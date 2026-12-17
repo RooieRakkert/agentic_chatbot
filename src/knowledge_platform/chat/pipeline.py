@@ -45,11 +45,13 @@ class AnswerPipeline:
         detail: ResponseDetail = ResponseDetail.STANDARD,
     ) -> Answer:
         """Raises LLMError when the provider fails."""
-        threshold = self.retrieval_config(domain).min_evidence_score
-        strong = [e for e in evidence if e.score >= threshold]
+        config = self.retrieval_config(domain)
+        strong = [e for e in evidence if e.score >= config.min_evidence_score]
         if not strong:
             # Nothing worth showing the model: abstain without an LLM call.
             return abstain(domain, "no relevant passages were found")
+        if config.parent_context:
+            strong = self.retriever.with_parent_context(strong, domain)
         return generate_answer(
             question,
             domain,

@@ -29,6 +29,10 @@ class RetrievalConfig(BaseModel):
     )
     reranker: str | None = Field(default=None, description="Registered reranker plugin name.")
     rerank_candidates: int = Field(default=20, ge=1, description="Fused passages reranked.")
+    parent_context: bool = Field(
+        default=False,
+        description="Show the LLM each passage's parent section (e.g. the whole article).",
+    )
     min_evidence_score: float = Field(
         default=0.80, description="Vector similarity below which a passage is not shown to the LLM."
     )

@@ -150,7 +150,7 @@ def evaluate_case(
     result.metrics |= _answer_scores(case, answer, evidence, validity)
     if judge and answer.status == ChatStatus.ANSWERED and answer.answer:
         try:
-            result.metrics |= judge.score(case, answer.answer, evidence)
+            result.metrics |= judge.score(case, answer.answer, answer.evidence or evidence)
         except LLMError as exc:
             result.error = f"judge: {exc}"
     return result
@@ -197,8 +197,7 @@ def _answer_scores(
             case.expected_answer_facts, answer.answer or ""
         )
     on = case.question_date or date.today()
-    version_of = {e.id: e.document_version_id for e in evidence}
-    cited_versions = [version_of[c.evidence_id] for c in answer.citations]
+    cited_versions = [c.document_version_id for c in answer.citations]
     if cited_versions:
         scores["temporal_correct"] = float(
             all(_valid(validity[v], on) for v in cited_versions if v in validity)

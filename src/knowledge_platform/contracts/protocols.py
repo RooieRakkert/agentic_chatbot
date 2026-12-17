@@ -73,6 +73,10 @@ class Retriever(Protocol):
         """At most `config.k` best passages for `query`, from versions valid on `on_date`."""
         ...
 
+    def with_parent_context(self, evidence: list[Evidence], domain: DomainConfig) -> list[Evidence]:
+        """The passages widened to their parent sections, in the same order."""
+        ...
+
 
 class BlobStore(Protocol):
     """Immutable storage for original files and parser artifacts."""

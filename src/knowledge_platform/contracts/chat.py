@@ -45,6 +45,7 @@ class Citation(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     evidence_id: UUID
+    document_version_id: UUID
     document_title: str
     version_label: str
     section_path: list[SectionRef]

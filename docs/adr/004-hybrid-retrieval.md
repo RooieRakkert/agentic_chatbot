@@ -65,8 +65,8 @@ Full answers (behaviour correct / fact recall by judge / unsupported-claim rate)
 - The bge reranker gives the best ranking but costs 4 to 10 s on CPU, because the GPU is
   full with the LLM. It stays available as configuration (`configs/experiments/`) and is
   worth turning on once it can run on a GPU.
-- The vocabulary is domain content: it lives in the pack and needs the same review as the
-  gold set. It was written partly while looking at validation failures, so the locked test
+- The vocabulary is domain content: it lives in the pack and is reviewed like the gold set
+  (approved by Bouke on 2026-12-17). It was written partly while looking at validation failures, so the locked test
   split is the honest check before a release.
 - Not done, because no measured failure needed it yet: a stored tsvector + GIN index (scale),
   an ANN (HNSW) index, cross-reference extraction, entity tables, LLM query rewriting and

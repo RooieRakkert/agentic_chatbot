@@ -10,7 +10,7 @@ citation list.
 import json
 import logging
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from importlib import resources
 from typing import Any
 
@@ -66,6 +66,7 @@ class Answer:
     citations: list[Citation] = field(default_factory=list)
     clarification_question: str | None = None
     abstention_reason: str | None = None
+    evidence: list[Evidence] = field(default_factory=list)  # what the model was shown
 
 
 def abstain(domain: DomainConfig, reason: str) -> Answer:
@@ -108,7 +109,7 @@ def generate_answer(
         status = ChatStatus(reply["status"])
     except (ValueError, KeyError, TypeError) as exc:
         raise LLMError(f"model reply is not valid answer JSON: {exc}") from exc
-    return validate(reply, status, package, domain)
+    return replace(validate(reply, status, package, domain), evidence=list(package.items.values()))
 
 
 def validate(
@@ -147,6 +148,7 @@ def to_citation(evidence: Evidence) -> Citation:
         body = body[:SUPPORTING_TEXT_CHARS].rsplit(" ", 1)[0] + " ..."
     return Citation(
         evidence_id=evidence.id,
+        document_version_id=evidence.document_version_id,
         document_title=evidence.document_title,
         version_label=evidence.version_label,
         section_path=evidence.section_path,

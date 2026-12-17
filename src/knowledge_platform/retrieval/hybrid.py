@@ -15,6 +15,7 @@ from knowledge_platform.contracts import (
     Evidence,
     RetrievalConfig,
     SearchMode,
+    SectionRef,
 )
 from knowledge_platform.retrieval.bm25 import Bm25Indexes
 from knowledge_platform.retrieval.common import evidence_rows, section_paths
@@ -88,20 +89,33 @@ class HybridRetriever:
             paths = section_paths(session, [rows[c].section_id for c in chosen], domain)
         logger.debug("retrieval timings (ms): %s", timings)
         return [
-            Evidence(
-                chunk_id=row.chunk_id,
-                document_version_id=row.document_version_id,
-                document_title=row.document_title,
-                version_label=row.version_label,
-                section_path=paths[row.section_id],
-                text=row.text,
-                page_start=row.page_start,
-                page_end=row.page_end,
-                source_url=row.source_url,
-                score=EXACT_MATCH_SCORE if row.chunk_id in exact else float(row.similarity or 0),
+            _evidence(
+                rows[chunk_id],
+                paths,
+                EXACT_MATCH_SCORE if chunk_id in exact else float(rows[chunk_id].similarity or 0),
             )
-            for row in (rows[chunk_id] for chunk_id in chosen)
+            for chunk_id in chosen
         ]
+
+    def with_parent_context(self, evidence: list[Evidence], domain: DomainConfig) -> list[Evidence]:
+        """Each passage replaced by its parent (e.g. a paragraph by its whole article), keeping
+        rank and score; passages sharing a parent merge into the first. Passages without a
+        parent stay as they are."""
+        with self.sessions() as session:
+            children = evidence_rows(session, [e.chunk_id for e in evidence])
+            parent_ids = [r.parent_chunk_id for r in children.values() if r.parent_chunk_id]
+            parents = evidence_rows(session, parent_ids)
+            paths = section_paths(session, [r.section_id for r in parents.values()], domain)
+        expanded: list[Evidence] = []
+        seen: set[UUID] = set()
+        for item in evidence:
+            parent_id = children[item.chunk_id].parent_chunk_id
+            if parent_id is None:
+                expanded.append(item)
+            elif parent_id not in seen:
+                seen.add(parent_id)
+                expanded.append(_evidence(parents[parent_id], paths, item.score))
+        return expanded
 
     def _rerank(
         self, name: str, query: str, ranked: list[UUID], rows: dict[UUID, Any], depth: int
@@ -112,3 +126,18 @@ class HybridRetriever:
         scores = self._rerankers[name].scores(query, [rows[c].text for c in head])
         order = sorted(range(len(head)), key=lambda i: -scores[i])
         return [head[i] for i in order] + ranked[depth:]
+
+
+def _evidence(row: Any, paths: dict[UUID, list[SectionRef]], score: float) -> Evidence:
+    return Evidence(
+        chunk_id=row.chunk_id,
+        document_version_id=row.document_version_id,
+        document_title=row.document_title,
+        version_label=row.version_label,
+        section_path=paths[row.section_id],
+        text=row.text,
+        page_start=row.page_start,
+        page_end=row.page_end,
+        source_url=row.source_url,
+        score=score,
+    )
