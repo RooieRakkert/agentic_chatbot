@@ -1,0 +1,2844 @@
+# Structured dataset (blueprint §12.3). Rows are used only after review: set
+# review_status: approved and reviewed_by. `kp structured extract` rewrites `rows`.
+dataset: inpassingstabel
+topic: salaris
+description: Bruto maandsalaris in euro per inpassingsnummer (ip-nr 1-100) bij 36
+  uur per week, per ingangsdatum (Bijlage M, inpassingstabellen).
+provision_type: table_value
+key_name: ip_nr
+unit: EUR/maand
+extract:
+- table: appendix:M/table:37
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  key_value_columns:
+  - - 0
+    - 1
+  - - 2
+    - 3
+- table: appendix:M/table:38
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  key_value_columns:
+  - - 0
+    - 1
+  - - 2
+    - 3
+- table: appendix:M/table:39
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  key_value_columns:
+  - - 0
+    - 1
+  - - 2
+    - 3
+- table: appendix:M/table:40
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  key_value_columns:
+  - - 0
+    - 1
+  - - 2
+    - 3
+review_status: draft
+rows:
+- key: '1'
+  value: 2478
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 1, column 2 'in euro'
+  extraction_method: table_parser
+- key: '51'
+  value: 6027
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 1, column 4 'in euro'
+  extraction_method: table_parser
+- key: '2'
+  value: 2478
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 2, column 2 'in euro'
+  extraction_method: table_parser
+- key: '52'
+  value: 6109
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 2, column 4 'in euro'
+  extraction_method: table_parser
+- key: '3'
+  value: 2478
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 3, column 2 'in euro'
+  extraction_method: table_parser
+- key: '53'
+  value: 6194
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 3, column 4 'in euro'
+  extraction_method: table_parser
+- key: '4'
+  value: 2478
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 4, column 2 'in euro'
+  extraction_method: table_parser
+- key: '54'
+  value: 6274
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 4, column 4 'in euro'
+  extraction_method: table_parser
+- key: '5'
+  value: 2478
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 5, column 2 'in euro'
+  extraction_method: table_parser
+- key: '55'
+  value: 6356
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 5, column 4 'in euro'
+  extraction_method: table_parser
+- key: '6'
+  value: 2478
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 6, column 2 'in euro'
+  extraction_method: table_parser
+- key: '56'
+  value: 6440
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 6, column 4 'in euro'
+  extraction_method: table_parser
+- key: '7'
+  value: 2478
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 7, column 2 'in euro'
+  extraction_method: table_parser
+- key: '57'
+  value: 6520
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 7, column 4 'in euro'
+  extraction_method: table_parser
+- key: '8'
+  value: 2478
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 8, column 2 'in euro'
+  extraction_method: table_parser
+- key: '58'
+  value: 6602
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 8, column 4 'in euro'
+  extraction_method: table_parser
+- key: '9'
+  value: 2532
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 9, column 2 'in euro'
+  extraction_method: table_parser
+- key: '59'
+  value: 6687
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 9, column 4 'in euro'
+  extraction_method: table_parser
+- key: '10'
+  value: 2591
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 10, column 2 'in euro'
+  extraction_method: table_parser
+- key: '60'
+  value: 6769
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 10, column 4 'in euro'
+  extraction_method: table_parser
+- key: '11'
+  value: 2658
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 11, column 2 'in euro'
+  extraction_method: table_parser
+- key: '61'
+  value: 6850
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 11, column 4 'in euro'
+  extraction_method: table_parser
+- key: '12'
+  value: 2728
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 12, column 2 'in euro'
+  extraction_method: table_parser
+- key: '62'
+  value: 6911
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 12, column 4 'in euro'
+  extraction_method: table_parser
+- key: '13'
+  value: 2806
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 13, column 2 'in euro'
+  extraction_method: table_parser
+- key: '63'
+  value: 6986
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 13, column 4 'in euro'
+  extraction_method: table_parser
+- key: '14'
+  value: 2886
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 14, column 2 'in euro'
+  extraction_method: table_parser
+- key: '64'
+  value: 7064
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 14, column 4 'in euro'
+  extraction_method: table_parser
+- key: '15'
+  value: 2959
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 15, column 2 'in euro'
+  extraction_method: table_parser
+- key: '65'
+  value: 7158
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 15, column 4 'in euro'
+  extraction_method: table_parser
+- key: '16'
+  value: 3041
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 16, column 2 'in euro'
+  extraction_method: table_parser
+- key: '66'
+  value: 7254
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 16, column 4 'in euro'
+  extraction_method: table_parser
+- key: '17'
+  value: 3108
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 17, column 2 'in euro'
+  extraction_method: table_parser
+- key: '67'
+  value: 7349
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 17, column 4 'in euro'
+  extraction_method: table_parser
+- key: '18'
+  value: 3187
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 18, column 2 'in euro'
+  extraction_method: table_parser
+- key: '68'
+  value: 7445
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 18, column 4 'in euro'
+  extraction_method: table_parser
+- key: '19'
+  value: 3263
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 19, column 2 'in euro'
+  extraction_method: table_parser
+- key: '69'
+  value: 7541
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 19, column 4 'in euro'
+  extraction_method: table_parser
+- key: '20'
+  value: 3344
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 20, column 2 'in euro'
+  extraction_method: table_parser
+- key: '70'
+  value: 7635
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 20, column 4 'in euro'
+  extraction_method: table_parser
+- key: '21'
+  value: 3426
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 21, column 2 'in euro'
+  extraction_method: table_parser
+- key: '71'
+  value: 7731
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 21, column 4 'in euro'
+  extraction_method: table_parser
+- key: '22'
+  value: 3509
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 22, column 2 'in euro'
+  extraction_method: table_parser
+- key: '72'
+  value: 7828
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 22, column 4 'in euro'
+  extraction_method: table_parser
+- key: '23'
+  value: 3593
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 23, column 2 'in euro'
+  extraction_method: table_parser
+- key: '73'
+  value: 7923
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 23, column 4 'in euro'
+  extraction_method: table_parser
+- key: '24'
+  value: 3678
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 24, column 2 'in euro'
+  extraction_method: table_parser
+- key: '74'
+  value: 8019
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 24, column 4 'in euro'
+  extraction_method: table_parser
+- key: '25'
+  value: 3731
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 25, column 2 'in euro'
+  extraction_method: table_parser
+- key: '75'
+  value: 8114
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 25, column 4 'in euro'
+  extraction_method: table_parser
+- key: '26'
+  value: 3824
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 26, column 2 'in euro'
+  extraction_method: table_parser
+- key: '76'
+  value: 8211
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 26, column 4 'in euro'
+  extraction_method: table_parser
+- key: '27'
+  value: 3918
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 27, column 2 'in euro'
+  extraction_method: table_parser
+- key: '77'
+  value: 8305
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 27, column 4 'in euro'
+  extraction_method: table_parser
+- key: '28'
+  value: 4001
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 28, column 2 'in euro'
+  extraction_method: table_parser
+- key: '78'
+  value: 8411
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 28, column 4 'in euro'
+  extraction_method: table_parser
+- key: '29'
+  value: 4095
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 29, column 2 'in euro'
+  extraction_method: table_parser
+- key: '79'
+  value: 8520
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 29, column 4 'in euro'
+  extraction_method: table_parser
+- key: '30'
+  value: 4187
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 30, column 2 'in euro'
+  extraction_method: table_parser
+- key: '80'
+  value: 8624
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 30, column 4 'in euro'
+  extraction_method: table_parser
+- key: '31'
+  value: 4274
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 31, column 2 'in euro'
+  extraction_method: table_parser
+- key: '81'
+  value: 8732
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 31, column 4 'in euro'
+  extraction_method: table_parser
+- key: '32'
+  value: 4362
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 32, column 2 'in euro'
+  extraction_method: table_parser
+- key: '82'
+  value: 8839
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 32, column 4 'in euro'
+  extraction_method: table_parser
+- key: '33'
+  value: 4454
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 33, column 2 'in euro'
+  extraction_method: table_parser
+- key: '83'
+  value: 8944
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 33, column 4 'in euro'
+  extraction_method: table_parser
+- key: '34'
+  value: 4546
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 34, column 2 'in euro'
+  extraction_method: table_parser
+- key: '84'
+  value: 9052
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 34, column 4 'in euro'
+  extraction_method: table_parser
+- key: '35'
+  value: 4631
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 35, column 2 'in euro'
+  extraction_method: table_parser
+- key: '85'
+  value: 9177
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 35, column 4 'in euro'
+  extraction_method: table_parser
+- key: '36'
+  value: 4718
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 36, column 2 'in euro'
+  extraction_method: table_parser
+- key: '86'
+  value: 9304
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 36, column 4 'in euro'
+  extraction_method: table_parser
+- key: '37'
+  value: 4815
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 37, column 2 'in euro'
+  extraction_method: table_parser
+- key: '87'
+  value: 9427
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 37, column 4 'in euro'
+  extraction_method: table_parser
+- key: '38'
+  value: 4911
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 38, column 2 'in euro'
+  extraction_method: table_parser
+- key: '88'
+  value: 9553
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 38, column 4 'in euro'
+  extraction_method: table_parser
+- key: '39'
+  value: 5006
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 39, column 2 'in euro'
+  extraction_method: table_parser
+- key: '89'
+  value: 9686
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 39, column 4 'in euro'
+  extraction_method: table_parser
+- key: '40'
+  value: 5091
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 40, column 2 'in euro'
+  extraction_method: table_parser
+- key: '90'
+  value: 9821
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 40, column 4 'in euro'
+  extraction_method: table_parser
+- key: '41'
+  value: 5185
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 41, column 2 'in euro'
+  extraction_method: table_parser
+- key: '91'
+  value: 9956
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 41, column 4 'in euro'
+  extraction_method: table_parser
+- key: '42'
+  value: 5277
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 42, column 2 'in euro'
+  extraction_method: table_parser
+- key: '92'
+  value: 10091
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 42, column 4 'in euro'
+  extraction_method: table_parser
+- key: '43'
+  value: 5368
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 43, column 2 'in euro'
+  extraction_method: table_parser
+- key: '93'
+  value: 10227
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 43, column 4 'in euro'
+  extraction_method: table_parser
+- key: '44'
+  value: 5455
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 44, column 2 'in euro'
+  extraction_method: table_parser
+- key: '94'
+  value: 10364
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 44, column 4 'in euro'
+  extraction_method: table_parser
+- key: '45'
+  value: 5534
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 45, column 2 'in euro'
+  extraction_method: table_parser
+- key: '95'
+  value: 10500
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 45, column 4 'in euro'
+  extraction_method: table_parser
+- key: '46'
+  value: 5615
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 46, column 2 'in euro'
+  extraction_method: table_parser
+- key: '96'
+  value: 10637
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 46, column 4 'in euro'
+  extraction_method: table_parser
+- key: '47'
+  value: 5698
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 47, column 2 'in euro'
+  extraction_method: table_parser
+- key: '97'
+  value: 10772
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 47, column 4 'in euro'
+  extraction_method: table_parser
+- key: '48'
+  value: 5778
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 48, column 2 'in euro'
+  extraction_method: table_parser
+- key: '98'
+  value: 10907
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 48, column 4 'in euro'
+  extraction_method: table_parser
+- key: '49'
+  value: 5861
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 49, column 2 'in euro'
+  extraction_method: table_parser
+- key: '99'
+  value: 11045
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 49, column 4 'in euro'
+  extraction_method: table_parser
+- key: '50'
+  value: 5944
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 50, column 2 'in euro'
+  extraction_method: table_parser
+- key: '100'
+  value: 11181
+  effective_from: '2025-02-01'
+  effective_until: '2025-07-31'
+  source: appendix:M/table:37
+  source_ref: p. 142, appendix:M/table:37, row 50, column 4 'in euro'
+  extraction_method: table_parser
+- key: '1'
+  value: 2528
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 1, column 2 'in euro'
+  extraction_method: table_parser
+- key: '51'
+  value: 6148
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 1, column 4 'in euro'
+  extraction_method: table_parser
+- key: '2'
+  value: 2528
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 2, column 2 'in euro'
+  extraction_method: table_parser
+- key: '52'
+  value: 6231
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 2, column 4 'in euro'
+  extraction_method: table_parser
+- key: '3'
+  value: 2528
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 3, column 2 'in euro'
+  extraction_method: table_parser
+- key: '53'
+  value: 6317
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 3, column 4 'in euro'
+  extraction_method: table_parser
+- key: '4'
+  value: 2528
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 4, column 2 'in euro'
+  extraction_method: table_parser
+- key: '54'
+  value: 6399
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 4, column 4 'in euro'
+  extraction_method: table_parser
+- key: '5'
+  value: 2528
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 5, column 2 'in euro'
+  extraction_method: table_parser
+- key: '55'
+  value: 6483
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 5, column 4 'in euro'
+  extraction_method: table_parser
+- key: '6'
+  value: 2528
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 6, column 2 'in euro'
+  extraction_method: table_parser
+- key: '56'
+  value: 6569
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 6, column 4 'in euro'
+  extraction_method: table_parser
+- key: '7'
+  value: 2528
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 7, column 2 'in euro'
+  extraction_method: table_parser
+- key: '57'
+  value: 6651
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 7, column 4 'in euro'
+  extraction_method: table_parser
+- key: '8'
+  value: 2528
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 8, column 2 'in euro'
+  extraction_method: table_parser
+- key: '58'
+  value: 6734
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 8, column 4 'in euro'
+  extraction_method: table_parser
+- key: '9'
+  value: 2583
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 9, column 2 'in euro'
+  extraction_method: table_parser
+- key: '59'
+  value: 6821
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 9, column 4 'in euro'
+  extraction_method: table_parser
+- key: '10'
+  value: 2643
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 10, column 2 'in euro'
+  extraction_method: table_parser
+- key: '60'
+  value: 6904
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 10, column 4 'in euro'
+  extraction_method: table_parser
+- key: '11'
+  value: 2711
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 11, column 2 'in euro'
+  extraction_method: table_parser
+- key: '61'
+  value: 6987
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 11, column 4 'in euro'
+  extraction_method: table_parser
+- key: '12'
+  value: 2783
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 12, column 2 'in euro'
+  extraction_method: table_parser
+- key: '62'
+  value: 7049
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 12, column 4 'in euro'
+  extraction_method: table_parser
+- key: '13'
+  value: 2863
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 13, column 2 'in euro'
+  extraction_method: table_parser
+- key: '63'
+  value: 7126
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 13, column 4 'in euro'
+  extraction_method: table_parser
+- key: '14'
+  value: 2943
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 14, column 2 'in euro'
+  extraction_method: table_parser
+- key: '64'
+  value: 7206
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 14, column 4 'in euro'
+  extraction_method: table_parser
+- key: '15'
+  value: 3018
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 15, column 2 'in euro'
+  extraction_method: table_parser
+- key: '65'
+  value: 7301
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 15, column 4 'in euro'
+  extraction_method: table_parser
+- key: '16'
+  value: 3102
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 16, column 2 'in euro'
+  extraction_method: table_parser
+- key: '66'
+  value: 7400
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 16, column 4 'in euro'
+  extraction_method: table_parser
+- key: '17'
+  value: 3170
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 17, column 2 'in euro'
+  extraction_method: table_parser
+- key: '67'
+  value: 7496
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 17, column 4 'in euro'
+  extraction_method: table_parser
+- key: '18'
+  value: 3251
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 18, column 2 'in euro'
+  extraction_method: table_parser
+- key: '68'
+  value: 7594
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 18, column 4 'in euro'
+  extraction_method: table_parser
+- key: '19'
+  value: 3329
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 19, column 2 'in euro'
+  extraction_method: table_parser
+- key: '69'
+  value: 7692
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 19, column 4 'in euro'
+  extraction_method: table_parser
+- key: '20'
+  value: 3411
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 20, column 2 'in euro'
+  extraction_method: table_parser
+- key: '70'
+  value: 7788
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 20, column 4 'in euro'
+  extraction_method: table_parser
+- key: '21'
+  value: 3494
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 21, column 2 'in euro'
+  extraction_method: table_parser
+- key: '71'
+  value: 7885
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 21, column 4 'in euro'
+  extraction_method: table_parser
+- key: '22'
+  value: 3579
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 22, column 2 'in euro'
+  extraction_method: table_parser
+- key: '72'
+  value: 7985
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 22, column 4 'in euro'
+  extraction_method: table_parser
+- key: '23'
+  value: 3665
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 23, column 2 'in euro'
+  extraction_method: table_parser
+- key: '73'
+  value: 8082
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 23, column 4 'in euro'
+  extraction_method: table_parser
+- key: '24'
+  value: 3751
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 24, column 2 'in euro'
+  extraction_method: table_parser
+- key: '74'
+  value: 8179
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 24, column 4 'in euro'
+  extraction_method: table_parser
+- key: '25'
+  value: 3805
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 25, column 2 'in euro'
+  extraction_method: table_parser
+- key: '75'
+  value: 8277
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 25, column 4 'in euro'
+  extraction_method: table_parser
+- key: '26'
+  value: 3900
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 26, column 2 'in euro'
+  extraction_method: table_parser
+- key: '76'
+  value: 8375
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 26, column 4 'in euro'
+  extraction_method: table_parser
+- key: '27'
+  value: 3996
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 27, column 2 'in euro'
+  extraction_method: table_parser
+- key: '77'
+  value: 8471
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 27, column 4 'in euro'
+  extraction_method: table_parser
+- key: '28'
+  value: 4081
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 28, column 2 'in euro'
+  extraction_method: table_parser
+- key: '78'
+  value: 8579
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 28, column 4 'in euro'
+  extraction_method: table_parser
+- key: '29'
+  value: 4177
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 29, column 2 'in euro'
+  extraction_method: table_parser
+- key: '79'
+  value: 8690
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 29, column 4 'in euro'
+  extraction_method: table_parser
+- key: '30'
+  value: 4271
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 30, column 2 'in euro'
+  extraction_method: table_parser
+- key: '80'
+  value: 8797
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 30, column 4 'in euro'
+  extraction_method: table_parser
+- key: '31'
+  value: 4360
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 31, column 2 'in euro'
+  extraction_method: table_parser
+- key: '81'
+  value: 8907
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 31, column 4 'in euro'
+  extraction_method: table_parser
+- key: '32'
+  value: 4450
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 32, column 2 'in euro'
+  extraction_method: table_parser
+- key: '82'
+  value: 9016
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 32, column 4 'in euro'
+  extraction_method: table_parser
+- key: '33'
+  value: 4543
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 33, column 2 'in euro'
+  extraction_method: table_parser
+- key: '83'
+  value: 9123
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 33, column 4 'in euro'
+  extraction_method: table_parser
+- key: '34'
+  value: 4637
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 34, column 2 'in euro'
+  extraction_method: table_parser
+- key: '84'
+  value: 9233
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 34, column 4 'in euro'
+  extraction_method: table_parser
+- key: '35'
+  value: 4723
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 35, column 2 'in euro'
+  extraction_method: table_parser
+- key: '85'
+  value: 9360
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 35, column 4 'in euro'
+  extraction_method: table_parser
+- key: '36'
+  value: 4812
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 36, column 2 'in euro'
+  extraction_method: table_parser
+- key: '86'
+  value: 9490
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 36, column 4 'in euro'
+  extraction_method: table_parser
+- key: '37'
+  value: 4911
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 37, column 2 'in euro'
+  extraction_method: table_parser
+- key: '87'
+  value: 9615
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 37, column 4 'in euro'
+  extraction_method: table_parser
+- key: '38'
+  value: 5009
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 38, column 2 'in euro'
+  extraction_method: table_parser
+- key: '88'
+  value: 9744
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 38, column 4 'in euro'
+  extraction_method: table_parser
+- key: '39'
+  value: 5106
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 39, column 2 'in euro'
+  extraction_method: table_parser
+- key: '89'
+  value: 9879
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 39, column 4 'in euro'
+  extraction_method: table_parser
+- key: '40'
+  value: 5193
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 40, column 2 'in euro'
+  extraction_method: table_parser
+- key: '90'
+  value: 10017
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 40, column 4 'in euro'
+  extraction_method: table_parser
+- key: '41'
+  value: 5289
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 41, column 2 'in euro'
+  extraction_method: table_parser
+- key: '91'
+  value: 10155
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 41, column 4 'in euro'
+  extraction_method: table_parser
+- key: '42'
+  value: 5382
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 42, column 2 'in euro'
+  extraction_method: table_parser
+- key: '92'
+  value: 10293
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 42, column 4 'in euro'
+  extraction_method: table_parser
+- key: '43'
+  value: 5476
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 43, column 2 'in euro'
+  extraction_method: table_parser
+- key: '93'
+  value: 10432
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 43, column 4 'in euro'
+  extraction_method: table_parser
+- key: '44'
+  value: 5564
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 44, column 2 'in euro'
+  extraction_method: table_parser
+- key: '94'
+  value: 10571
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 44, column 4 'in euro'
+  extraction_method: table_parser
+- key: '45'
+  value: 5644
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 45, column 2 'in euro'
+  extraction_method: table_parser
+- key: '95'
+  value: 10710
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 45, column 4 'in euro'
+  extraction_method: table_parser
+- key: '46'
+  value: 5727
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 46, column 2 'in euro'
+  extraction_method: table_parser
+- key: '96'
+  value: 10849
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 46, column 4 'in euro'
+  extraction_method: table_parser
+- key: '47'
+  value: 5812
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 47, column 2 'in euro'
+  extraction_method: table_parser
+- key: '97'
+  value: 10988
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 47, column 4 'in euro'
+  extraction_method: table_parser
+- key: '48'
+  value: 5894
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 48, column 2 'in euro'
+  extraction_method: table_parser
+- key: '98'
+  value: 11125
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 48, column 4 'in euro'
+  extraction_method: table_parser
+- key: '49'
+  value: 5978
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 49, column 2 'in euro'
+  extraction_method: table_parser
+- key: '99'
+  value: 11266
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 49, column 4 'in euro'
+  extraction_method: table_parser
+- key: '50'
+  value: 6063
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 50, column 2 'in euro'
+  extraction_method: table_parser
+- key: '100'
+  value: 11405
+  effective_from: '2025-08-01'
+  effective_until: '2026-01-31'
+  source: appendix:M/table:38
+  source_ref: p. 143, appendix:M/table:38, row 50, column 4 'in euro'
+  extraction_method: table_parser
+- key: '1'
+  value: 2578
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 1, column 2 'in euro'
+  extraction_method: table_parser
+- key: '51'
+  value: 6271
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 1, column 4 'in euro'
+  extraction_method: table_parser
+- key: '2'
+  value: 2578
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 2, column 2 'in euro'
+  extraction_method: table_parser
+- key: '52'
+  value: 6355
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 2, column 4 'in euro'
+  extraction_method: table_parser
+- key: '3'
+  value: 2578
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 3, column 2 'in euro'
+  extraction_method: table_parser
+- key: '53'
+  value: 6444
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 3, column 4 'in euro'
+  extraction_method: table_parser
+- key: '4'
+  value: 2578
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 4, column 2 'in euro'
+  extraction_method: table_parser
+- key: '54'
+  value: 6527
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 4, column 4 'in euro'
+  extraction_method: table_parser
+- key: '5'
+  value: 2578
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 5, column 2 'in euro'
+  extraction_method: table_parser
+- key: '55'
+  value: 6613
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 5, column 4 'in euro'
+  extraction_method: table_parser
+- key: '6'
+  value: 2578
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 6, column 2 'in euro'
+  extraction_method: table_parser
+- key: '56'
+  value: 6700
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 6, column 4 'in euro'
+  extraction_method: table_parser
+- key: '7'
+  value: 2578
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 7, column 2 'in euro'
+  extraction_method: table_parser
+- key: '57'
+  value: 6784
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 7, column 4 'in euro'
+  extraction_method: table_parser
+- key: '8'
+  value: 2578
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 8, column 2 'in euro'
+  extraction_method: table_parser
+- key: '58'
+  value: 6869
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 8, column 4 'in euro'
+  extraction_method: table_parser
+- key: '9'
+  value: 2634
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 9, column 2 'in euro'
+  extraction_method: table_parser
+- key: '59'
+  value: 6958
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 9, column 4 'in euro'
+  extraction_method: table_parser
+- key: '10'
+  value: 2696
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 10, column 2 'in euro'
+  extraction_method: table_parser
+- key: '60'
+  value: 7042
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 10, column 4 'in euro'
+  extraction_method: table_parser
+- key: '11'
+  value: 2765
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 11, column 2 'in euro'
+  extraction_method: table_parser
+- key: '61'
+  value: 7127
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 11, column 4 'in euro'
+  extraction_method: table_parser
+- key: '12'
+  value: 2838
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 12, column 2 'in euro'
+  extraction_method: table_parser
+- key: '62'
+  value: 7190
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 12, column 4 'in euro'
+  extraction_method: table_parser
+- key: '13'
+  value: 2920
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 13, column 2 'in euro'
+  extraction_method: table_parser
+- key: '63'
+  value: 7268
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 13, column 4 'in euro'
+  extraction_method: table_parser
+- key: '14'
+  value: 3002
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 14, column 2 'in euro'
+  extraction_method: table_parser
+- key: '64'
+  value: 7350
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 14, column 4 'in euro'
+  extraction_method: table_parser
+- key: '15'
+  value: 3078
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 15, column 2 'in euro'
+  extraction_method: table_parser
+- key: '65'
+  value: 7447
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 15, column 4 'in euro'
+  extraction_method: table_parser
+- key: '16'
+  value: 3164
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 16, column 2 'in euro'
+  extraction_method: table_parser
+- key: '66'
+  value: 7548
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 16, column 4 'in euro'
+  extraction_method: table_parser
+- key: '17'
+  value: 3234
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 17, column 2 'in euro'
+  extraction_method: table_parser
+- key: '67'
+  value: 7646
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 17, column 4 'in euro'
+  extraction_method: table_parser
+- key: '18'
+  value: 3316
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 18, column 2 'in euro'
+  extraction_method: table_parser
+- key: '68'
+  value: 7746
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 18, column 4 'in euro'
+  extraction_method: table_parser
+- key: '19'
+  value: 3395
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 19, column 2 'in euro'
+  extraction_method: table_parser
+- key: '69'
+  value: 7845
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 19, column 4 'in euro'
+  extraction_method: table_parser
+- key: '20'
+  value: 3479
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 20, column 2 'in euro'
+  extraction_method: table_parser
+- key: '70'
+  value: 7944
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 20, column 4 'in euro'
+  extraction_method: table_parser
+- key: '21'
+  value: 3564
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 21, column 2 'in euro'
+  extraction_method: table_parser
+- key: '71'
+  value: 8043
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 21, column 4 'in euro'
+  extraction_method: table_parser
+- key: '22'
+  value: 3651
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 22, column 2 'in euro'
+  extraction_method: table_parser
+- key: '72'
+  value: 8144
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 22, column 4 'in euro'
+  extraction_method: table_parser
+- key: '23'
+  value: 3738
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 23, column 2 'in euro'
+  extraction_method: table_parser
+- key: '73'
+  value: 8244
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 23, column 4 'in euro'
+  extraction_method: table_parser
+- key: '24'
+  value: 3826
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 24, column 2 'in euro'
+  extraction_method: table_parser
+- key: '74'
+  value: 8343
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 24, column 4 'in euro'
+  extraction_method: table_parser
+- key: '25'
+  value: 3882
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 25, column 2 'in euro'
+  extraction_method: table_parser
+- key: '75'
+  value: 8442
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 25, column 4 'in euro'
+  extraction_method: table_parser
+- key: '26'
+  value: 3978
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 26, column 2 'in euro'
+  extraction_method: table_parser
+- key: '76'
+  value: 8542
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 26, column 4 'in euro'
+  extraction_method: table_parser
+- key: '27'
+  value: 4076
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 27, column 2 'in euro'
+  extraction_method: table_parser
+- key: '77'
+  value: 8641
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 27, column 4 'in euro'
+  extraction_method: table_parser
+- key: '28'
+  value: 4163
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 28, column 2 'in euro'
+  extraction_method: table_parser
+- key: '78'
+  value: 8751
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 28, column 4 'in euro'
+  extraction_method: table_parser
+- key: '29'
+  value: 4261
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 29, column 2 'in euro'
+  extraction_method: table_parser
+- key: '79'
+  value: 8864
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 29, column 4 'in euro'
+  extraction_method: table_parser
+- key: '30'
+  value: 4357
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 30, column 2 'in euro'
+  extraction_method: table_parser
+- key: '80'
+  value: 8973
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 30, column 4 'in euro'
+  extraction_method: table_parser
+- key: '31'
+  value: 4447
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 31, column 2 'in euro'
+  extraction_method: table_parser
+- key: '81'
+  value: 9085
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 31, column 4 'in euro'
+  extraction_method: table_parser
+- key: '32'
+  value: 4539
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 32, column 2 'in euro'
+  extraction_method: table_parser
+- key: '82'
+  value: 9196
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 32, column 4 'in euro'
+  extraction_method: table_parser
+- key: '33'
+  value: 4633
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 33, column 2 'in euro'
+  extraction_method: table_parser
+- key: '83'
+  value: 9305
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 33, column 4 'in euro'
+  extraction_method: table_parser
+- key: '34'
+  value: 4729
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 34, column 2 'in euro'
+  extraction_method: table_parser
+- key: '84'
+  value: 9418
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 34, column 4 'in euro'
+  extraction_method: table_parser
+- key: '35'
+  value: 4818
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 35, column 2 'in euro'
+  extraction_method: table_parser
+- key: '85'
+  value: 9547
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 35, column 4 'in euro'
+  extraction_method: table_parser
+- key: '36'
+  value: 4908
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 36, column 2 'in euro'
+  extraction_method: table_parser
+- key: '86'
+  value: 9680
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 36, column 4 'in euro'
+  extraction_method: table_parser
+- key: '37'
+  value: 5009
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 37, column 2 'in euro'
+  extraction_method: table_parser
+- key: '87'
+  value: 9807
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 37, column 4 'in euro'
+  extraction_method: table_parser
+- key: '38'
+  value: 5109
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 38, column 2 'in euro'
+  extraction_method: table_parser
+- key: '88'
+  value: 9939
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 38, column 4 'in euro'
+  extraction_method: table_parser
+- key: '39'
+  value: 5208
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 39, column 2 'in euro'
+  extraction_method: table_parser
+- key: '89'
+  value: 10077
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 39, column 4 'in euro'
+  extraction_method: table_parser
+- key: '40'
+  value: 5297
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 40, column 2 'in euro'
+  extraction_method: table_parser
+- key: '90'
+  value: 10217
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 40, column 4 'in euro'
+  extraction_method: table_parser
+- key: '41'
+  value: 5395
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 41, column 2 'in euro'
+  extraction_method: table_parser
+- key: '91'
+  value: 10358
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 41, column 4 'in euro'
+  extraction_method: table_parser
+- key: '42'
+  value: 5490
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 42, column 2 'in euro'
+  extraction_method: table_parser
+- key: '92'
+  value: 10499
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 42, column 4 'in euro'
+  extraction_method: table_parser
+- key: '43'
+  value: 5585
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 43, column 2 'in euro'
+  extraction_method: table_parser
+- key: '93'
+  value: 10641
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 43, column 4 'in euro'
+  extraction_method: table_parser
+- key: '44'
+  value: 5675
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 44, column 2 'in euro'
+  extraction_method: table_parser
+- key: '94'
+  value: 10783
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 44, column 4 'in euro'
+  extraction_method: table_parser
+- key: '45'
+  value: 5757
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 45, column 2 'in euro'
+  extraction_method: table_parser
+- key: '95'
+  value: 10924
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 45, column 4 'in euro'
+  extraction_method: table_parser
+- key: '46'
+  value: 5841
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 46, column 2 'in euro'
+  extraction_method: table_parser
+- key: '96'
+  value: 11066
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 46, column 4 'in euro'
+  extraction_method: table_parser
+- key: '47'
+  value: 5928
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 47, column 2 'in euro'
+  extraction_method: table_parser
+- key: '97'
+  value: 11208
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 47, column 4 'in euro'
+  extraction_method: table_parser
+- key: '48'
+  value: 6012
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 48, column 2 'in euro'
+  extraction_method: table_parser
+- key: '98'
+  value: 11348
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 48, column 4 'in euro'
+  extraction_method: table_parser
+- key: '49'
+  value: 6098
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 49, column 2 'in euro'
+  extraction_method: table_parser
+- key: '99'
+  value: 11491
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 49, column 4 'in euro'
+  extraction_method: table_parser
+- key: '50'
+  value: 6184
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 50, column 2 'in euro'
+  extraction_method: table_parser
+- key: '100'
+  value: 11633
+  effective_from: '2026-02-01'
+  effective_until: '2026-07-31'
+  source: appendix:M/table:39
+  source_ref: p. 144, appendix:M/table:39, row 50, column 4 'in euro'
+  extraction_method: table_parser
+- key: '1'
+  value: 2630
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 1, column 2 'in euro'
+  extraction_method: table_parser
+- key: '51'
+  value: 6396
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 1, column 4 'in euro'
+  extraction_method: table_parser
+- key: '2'
+  value: 2630
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 2, column 2 'in euro'
+  extraction_method: table_parser
+- key: '52'
+  value: 6482
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 2, column 4 'in euro'
+  extraction_method: table_parser
+- key: '3'
+  value: 2630
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 3, column 2 'in euro'
+  extraction_method: table_parser
+- key: '53'
+  value: 6573
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 3, column 4 'in euro'
+  extraction_method: table_parser
+- key: '4'
+  value: 2630
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 4, column 2 'in euro'
+  extraction_method: table_parser
+- key: '54'
+  value: 6658
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 4, column 4 'in euro'
+  extraction_method: table_parser
+- key: '5'
+  value: 2630
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 5, column 2 'in euro'
+  extraction_method: table_parser
+- key: '55'
+  value: 6745
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 5, column 4 'in euro'
+  extraction_method: table_parser
+- key: '6'
+  value: 2630
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 6, column 2 'in euro'
+  extraction_method: table_parser
+- key: '56'
+  value: 6834
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 6, column 4 'in euro'
+  extraction_method: table_parser
+- key: '7'
+  value: 2630
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 7, column 2 'in euro'
+  extraction_method: table_parser
+- key: '57'
+  value: 6919
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 7, column 4 'in euro'
+  extraction_method: table_parser
+- key: '8'
+  value: 2630
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 8, column 2 'in euro'
+  extraction_method: table_parser
+- key: '58'
+  value: 7007
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 8, column 4 'in euro'
+  extraction_method: table_parser
+- key: '9'
+  value: 2687
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 9, column 2 'in euro'
+  extraction_method: table_parser
+- key: '59'
+  value: 7097
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 9, column 4 'in euro'
+  extraction_method: table_parser
+- key: '10'
+  value: 2750
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 10, column 2 'in euro'
+  extraction_method: table_parser
+- key: '60'
+  value: 7183
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 10, column 4 'in euro'
+  extraction_method: table_parser
+- key: '11'
+  value: 2821
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 11, column 2 'in euro'
+  extraction_method: table_parser
+- key: '61'
+  value: 7269
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 11, column 4 'in euro'
+  extraction_method: table_parser
+- key: '12'
+  value: 2895
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 12, column 2 'in euro'
+  extraction_method: table_parser
+- key: '62'
+  value: 7334
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 12, column 4 'in euro'
+  extraction_method: table_parser
+- key: '13'
+  value: 2978
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 13, column 2 'in euro'
+  extraction_method: table_parser
+- key: '63'
+  value: 7413
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 13, column 4 'in euro'
+  extraction_method: table_parser
+- key: '14'
+  value: 3062
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 14, column 2 'in euro'
+  extraction_method: table_parser
+- key: '64'
+  value: 7497
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 14, column 4 'in euro'
+  extraction_method: table_parser
+- key: '15'
+  value: 3140
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 15, column 2 'in euro'
+  extraction_method: table_parser
+- key: '65'
+  value: 7596
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 15, column 4 'in euro'
+  extraction_method: table_parser
+- key: '16'
+  value: 3228
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 16, column 2 'in euro'
+  extraction_method: table_parser
+- key: '66'
+  value: 7699
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 16, column 4 'in euro'
+  extraction_method: table_parser
+- key: '17'
+  value: 3298
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 17, column 2 'in euro'
+  extraction_method: table_parser
+- key: '67'
+  value: 7799
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 17, column 4 'in euro'
+  extraction_method: table_parser
+- key: '18'
+  value: 3382
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 18, column 2 'in euro'
+  extraction_method: table_parser
+- key: '68'
+  value: 7901
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 18, column 4 'in euro'
+  extraction_method: table_parser
+- key: '19'
+  value: 3463
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 19, column 2 'in euro'
+  extraction_method: table_parser
+- key: '69'
+  value: 8002
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 19, column 4 'in euro'
+  extraction_method: table_parser
+- key: '20'
+  value: 3548
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 20, column 2 'in euro'
+  extraction_method: table_parser
+- key: '70'
+  value: 8103
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 20, column 4 'in euro'
+  extraction_method: table_parser
+- key: '21'
+  value: 3635
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 21, column 2 'in euro'
+  extraction_method: table_parser
+- key: '71'
+  value: 8204
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 21, column 4 'in euro'
+  extraction_method: table_parser
+- key: '22'
+  value: 3724
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 22, column 2 'in euro'
+  extraction_method: table_parser
+- key: '72'
+  value: 8307
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 22, column 4 'in euro'
+  extraction_method: table_parser
+- key: '23'
+  value: 3813
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 23, column 2 'in euro'
+  extraction_method: table_parser
+- key: '73'
+  value: 8408
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 23, column 4 'in euro'
+  extraction_method: table_parser
+- key: '24'
+  value: 3903
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 24, column 2 'in euro'
+  extraction_method: table_parser
+- key: '74'
+  value: 8510
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 24, column 4 'in euro'
+  extraction_method: table_parser
+- key: '25'
+  value: 3959
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 25, column 2 'in euro'
+  extraction_method: table_parser
+- key: '75'
+  value: 8611
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 25, column 4 'in euro'
+  extraction_method: table_parser
+- key: '26'
+  value: 4058
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 26, column 2 'in euro'
+  extraction_method: table_parser
+- key: '76'
+  value: 8713
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 26, column 4 'in euro'
+  extraction_method: table_parser
+- key: '27'
+  value: 4158
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 27, column 2 'in euro'
+  extraction_method: table_parser
+- key: '77'
+  value: 8814
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 27, column 4 'in euro'
+  extraction_method: table_parser
+- key: '28'
+  value: 4246
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 28, column 2 'in euro'
+  extraction_method: table_parser
+- key: '78'
+  value: 8926
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 28, column 4 'in euro'
+  extraction_method: table_parser
+- key: '29'
+  value: 4346
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 29, column 2 'in euro'
+  extraction_method: table_parser
+- key: '79'
+  value: 9041
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 29, column 4 'in euro'
+  extraction_method: table_parser
+- key: '30'
+  value: 4444
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 30, column 2 'in euro'
+  extraction_method: table_parser
+- key: '80'
+  value: 9152
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 30, column 4 'in euro'
+  extraction_method: table_parser
+- key: '31'
+  value: 4536
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 31, column 2 'in euro'
+  extraction_method: table_parser
+- key: '81'
+  value: 9267
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 31, column 4 'in euro'
+  extraction_method: table_parser
+- key: '32'
+  value: 4629
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 32, column 2 'in euro'
+  extraction_method: table_parser
+- key: '82'
+  value: 9380
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 32, column 4 'in euro'
+  extraction_method: table_parser
+- key: '33'
+  value: 4726
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 33, column 2 'in euro'
+  extraction_method: table_parser
+- key: '83'
+  value: 9492
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 33, column 4 'in euro'
+  extraction_method: table_parser
+- key: '34'
+  value: 4824
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 34, column 2 'in euro'
+  extraction_method: table_parser
+- key: '84'
+  value: 9606
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 34, column 4 'in euro'
+  extraction_method: table_parser
+- key: '35'
+  value: 4914
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 35, column 2 'in euro'
+  extraction_method: table_parser
+- key: '85'
+  value: 9738
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 35, column 4 'in euro'
+  extraction_method: table_parser
+- key: '36'
+  value: 5007
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 36, column 2 'in euro'
+  extraction_method: table_parser
+- key: '86'
+  value: 9873
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 36, column 4 'in euro'
+  extraction_method: table_parser
+- key: '37'
+  value: 5110
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 37, column 2 'in euro'
+  extraction_method: table_parser
+- key: '87'
+  value: 10004
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 37, column 4 'in euro'
+  extraction_method: table_parser
+- key: '38'
+  value: 5211
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 38, column 2 'in euro'
+  extraction_method: table_parser
+- key: '88'
+  value: 10138
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 38, column 4 'in euro'
+  extraction_method: table_parser
+- key: '39'
+  value: 5313
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 39, column 2 'in euro'
+  extraction_method: table_parser
+- key: '89'
+  value: 10279
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 39, column 4 'in euro'
+  extraction_method: table_parser
+- key: '40'
+  value: 5402
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 40, column 2 'in euro'
+  extraction_method: table_parser
+- key: '90'
+  value: 10422
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 40, column 4 'in euro'
+  extraction_method: table_parser
+- key: '41'
+  value: 5503
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 41, column 2 'in euro'
+  extraction_method: table_parser
+- key: '91'
+  value: 10565
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 41, column 4 'in euro'
+  extraction_method: table_parser
+- key: '42'
+  value: 5600
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 42, column 2 'in euro'
+  extraction_method: table_parser
+- key: '92'
+  value: 10709
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 42, column 4 'in euro'
+  extraction_method: table_parser
+- key: '43'
+  value: 5697
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 43, column 2 'in euro'
+  extraction_method: table_parser
+- key: '93'
+  value: 10853
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 43, column 4 'in euro'
+  extraction_method: table_parser
+- key: '44'
+  value: 5789
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 44, column 2 'in euro'
+  extraction_method: table_parser
+- key: '94'
+  value: 10998
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 44, column 4 'in euro'
+  extraction_method: table_parser
+- key: '45'
+  value: 5872
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 45, column 2 'in euro'
+  extraction_method: table_parser
+- key: '95'
+  value: 11143
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 45, column 4 'in euro'
+  extraction_method: table_parser
+- key: '46'
+  value: 5958
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 46, column 2 'in euro'
+  extraction_method: table_parser
+- key: '96'
+  value: 11288
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 46, column 4 'in euro'
+  extraction_method: table_parser
+- key: '47'
+  value: 6047
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 47, column 2 'in euro'
+  extraction_method: table_parser
+- key: '97'
+  value: 11432
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 47, column 4 'in euro'
+  extraction_method: table_parser
+- key: '48'
+  value: 6132
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 48, column 2 'in euro'
+  extraction_method: table_parser
+- key: '98'
+  value: 11575
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 48, column 4 'in euro'
+  extraction_method: table_parser
+- key: '49'
+  value: 6220
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 49, column 2 'in euro'
+  extraction_method: table_parser
+- key: '99'
+  value: 11721
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 49, column 4 'in euro'
+  extraction_method: table_parser
+- key: '50'
+  value: 6308
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 50, column 2 'in euro'
+  extraction_method: table_parser
+- key: '100'
+  value: 11865
+  effective_from: '2026-08-01'
+  effective_until: '2027-01-31'
+  source: appendix:M/table:40
+  source_ref: p. 145, appendix:M/table:40, row 50, column 4 'in euro'
+  extraction_method: table_parser

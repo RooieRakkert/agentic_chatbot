@@ -50,16 +50,41 @@ retrieval:
   text_search_config: english
 
 parser: text
-intents: [question, section_lookup, comparison, handoff, out_of_scope]
+intents: [question, section_lookup, comparison, handoff, out_of_scope, calculation]
 enabled_tools:
   - search_knowledge
   - get_section
   - compare_sections
   - get_applicable_version
   - request_human_review
+  - calculate
+  - query_approved_data
 
 # Different shape from the real domain on purpose: parents are whole parts.
 chunking:
   parent_level: part
   child_level: rule
   max_child_tokens: 60
+
+calculators:
+  - name: plot_fee
+    description: Yearly fee for a plot size, for a number of plots.
+    inputs:
+      - {name: plot_size, description: "Small, Medium or Large", type: key}
+      - {name: plots, description: "number of plots", type: integer, minimum: 1, maximum: 3}
+    parameters:
+      - {name: fee, dataset: plot_fees, key_from_input: plot_size}
+    formula: fee * plots
+    result_unit: EUR per year
+    decimals: 2
+    assumptions: ["Full fee, no reduction."]
+  - name: reduced_fee
+    description: Reduced yearly fee (members over 65 and students) for a plot size.
+    inputs:
+      - {name: plot_size, description: "Small, Medium or Large", type: key}
+    parameters:
+      - {name: fee, dataset: plot_fees, key_from_input: plot_size}
+      - {name: reduced_share, dataset: fee_rules, key: reduced_share}
+    formula: fee * reduced_share
+    result_unit: EUR per year
+

@@ -12,7 +12,8 @@ class ScriptedLLM:
 
     The agent's understanding step (recognised by its JSON schema) gets `intent` and a
     standalone question from `rewrite` (default: the latest message unchanged); those calls
-    are recorded in `understand_calls`, all others in `calls`."""
+    are recorded in `understand_calls`. The structured step gets `plan` (`plan_calls`); all
+    others are recorded in `calls`."""
 
     model_name = "scripted"
 
@@ -22,6 +23,8 @@ class ScriptedLLM:
         self.understand_calls: list[str] = []
         self.intent = "question"
         self.rewrite: Callable[[str], str] | None = None
+        self.plan: dict[str, Any] = {}  # the structured step's reply (default: "none")
+        self.plan_calls: list[tuple[str, str]] = []
         self.down = False
 
     def complete(
@@ -39,6 +42,10 @@ class ScriptedLLM:
             latest = user.rsplit("Latest message: ", 1)[-1]
             rewritten = self.rewrite(user) if self.rewrite else latest
             return json.dumps({"intent": self.intent, "standalone_question": rewritten})
+        if json_schema and "action" in json_schema["properties"]:
+            self.plan_calls.append((system, user))
+            empty = {"calculator": "", "inputs": [], "sql": "", "clarification_question": ""}
+            return json.dumps({"action": "none", **empty, **self.plan})
         self.calls.append((system, user))
         return json.dumps(self.reply(system, user))
 

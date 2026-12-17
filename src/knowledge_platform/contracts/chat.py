@@ -36,6 +36,7 @@ class Intent(StrEnum):
     COMPARISON = "comparison"  # compare two cited sections
     HANDOFF = "handoff"  # the user asks for a human reviewer
     OUT_OF_SCOPE = "out_of_scope"  # outside the domain, or not a question at all
+    CALCULATION = "calculation"  # an amount to compute, or values to look up in a table
 
 
 class ChatRequest(BaseModel):

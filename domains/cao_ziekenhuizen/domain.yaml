@@ -98,12 +98,48 @@ chunking:
 
 parser: pdf
 # Agent (ADR-005)
-intents: [question, section_lookup, comparison, handoff, out_of_scope]
+intents: [question, section_lookup, comparison, handoff, out_of_scope, calculation]
 enabled_tools:
   - search_knowledge
   - get_section
   - compare_sections
   - get_applicable_version
   - request_human_review
+  - calculate
+  - query_approved_data
 handoff_message: >
   Je vraag is doorgegeven aan een medewerker van HR. Je krijgt zo snel mogelijk antwoord.
+
+# Rekenhulpen (Phase 7). Formules over invoer en goedgekeurde waarden uit structured/*.yaml.
+# Ze rekenen alleen met rijen die een reviewer heeft goedgekeurd.
+calculators:
+  - name: maandsalaris
+    description: >-
+      Bruto maandsalaris voor een inpassingsnummer (ip-nr) en een aantal uren per week,
+      op de peildatum van de vraag. Gebruik dit bij vragen als "wat verdien ik bij ip-nr 50
+      en 32 uur?".
+    inputs:
+      - {name: ip_nr, description: "inpassingsnummer, 1 tot en met 100", type: key}
+      - {name: uren_per_week, description: "contractuele uren per week", minimum: 1, maximum: 38, unit: uur}
+    parameters:
+      - {name: salaris_36_uur, dataset: inpassingstabel, key_from_input: ip_nr}
+      - {name: basis_uren, dataset: salarisparameters, key: salaristabel_uren_per_week}
+    formula: salaris_36_uur * uren_per_week / basis_uren
+    result_unit: euro bruto per maand
+    decimals: 2
+    assumptions:
+      - "De bedragen in de inpassingstabel gelden bij 36 uur per week; bij andere uren wordt naar rato gerekend (de cao noemt zelf de factor 38/36 voor 38 uur)."
+      - "Zonder toeslagen, vergoedingen, vakantiebijslag en eindejaarsuitkering."
+  - name: eindejaarsuitkering
+    description: >-
+      Eindejaarsuitkering bij een gegeven verdiend jaarsalaris (som van de bruto
+      maandsalarissen in het kalenderjaar).
+    inputs:
+      - {name: jaarsalaris, description: "in het kalenderjaar verdiend bruto salaris in euro", minimum: 0, unit: euro}
+    parameters:
+      - {name: percentage, dataset: salarisparameters, key: eindejaarsuitkering_percentage}
+    formula: jaarsalaris * percentage / 100
+    result_unit: euro bruto
+    decimals: 2
+    assumptions:
+      - "Salaris volgens de cao-definitie: het bruto maandsalaris zonder vergoedingen en toeslagen."

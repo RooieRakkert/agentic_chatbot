@@ -25,6 +25,7 @@ dependencies = [
     "pyyaml>=6",
     "sentence-transformers>=6.3.0",
     "sqlalchemy>=2",
+    "sqlglot>=30.41.0",
     "streamlit>=1.68.0",
     "torch>=2.15",
     "typer>=0.12",

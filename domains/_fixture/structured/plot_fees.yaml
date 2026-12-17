@@ -1,0 +1,18 @@
+dataset: plot_fees
+topic: fees
+description: Yearly plot fee in EUR by plot size (Rule A2).
+provision_type: table_value
+key_name: plot_size
+unit: EUR/year
+extract:
+  - {table: "rule:A2/table:1", effective_from: 2024-01-01, effective_until: 2024-12-31, key_value_columns: [[0, 1]]}
+  - {table: "rule:A2/table:1", effective_from: 2025-01-01, key_value_columns: [[0, 1]]}
+review_status: approved
+reviewed_by: test fixture
+rows:
+  - {key: Small, value: 25, effective_from: 2024-01-01, effective_until: 2024-12-31, source: "rule:A2/table:1", source_ref: "Rule A2 table, row 1", extraction_method: table_parser}
+  - {key: Medium, value: 40, effective_from: 2024-01-01, effective_until: 2024-12-31, source: "rule:A2/table:1", source_ref: "Rule A2 table, row 2", extraction_method: table_parser}
+  - {key: Large, value: 60, effective_from: 2024-01-01, effective_until: 2024-12-31, source: "rule:A2/table:1", source_ref: "Rule A2 table, row 3", extraction_method: table_parser}
+  - {key: Small, value: 30, effective_from: 2025-01-01, source: "rule:A2/table:1", source_ref: "Rule A2 table, row 1", extraction_method: table_parser}
+  - {key: Medium, value: 40, effective_from: 2025-01-01, source: "rule:A2/table:1", source_ref: "Rule A2 table, row 2", extraction_method: table_parser}
+  - {key: Large, value: 60, effective_from: 2025-01-01, source: "rule:A2/table:1", source_ref: "Rule A2 table, row 3", extraction_method: table_parser}

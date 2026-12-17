@@ -2,7 +2,8 @@
 message and writes the answer; everything else (routing, version resolution, tool choice,
 evidence thresholds, validation) is deterministic Python.
 
-    understand -> resolve_version -> search | lookup | compare | handoff | decline
+    understand -> resolve_version -> search | lookup | compare | structured | handoff | decline
+    structured -> (ask back) | check_evidence   (calculator or approved-data query, else search)
     search | lookup | compare -> check_evidence -> generate -> validate (-> generate once more)
 """
 
@@ -17,13 +18,14 @@ from datetime import date
 from functools import cache
 from importlib import resources
 from typing import Annotated, Any
+from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from pydantic import BaseModel, ConfigDict, Field
 
 from knowledge_platform.agent.checks import uncited_groups, unsupported_numbers
-from knowledge_platform.agent.tools import ToolBox, ToolContext, ToolError
+from knowledge_platform.agent.tools import StructuredResult, ToolBox, ToolContext, ToolError
 from knowledge_platform.contracts import (
     ChatStatus,
     DomainConfig,
@@ -38,9 +40,11 @@ from knowledge_platform.contracts import (
     VersionInfo,
 )
 from knowledge_platform.contracts.agent import (
+    CALCULATE,
     COMPARE_SECTIONS,
     GET_APPLICABLE_VERSION,
     GET_SECTION,
+    QUERY_APPROVED_DATA,
     REQUEST_HUMAN_REVIEW,
     SEARCH_KNOWLEDGE,
 )
@@ -52,6 +56,7 @@ from knowledge_platform.retrieval.search import cited_references
 log = logging.getLogger(__name__)
 
 UNDERSTAND_PROMPT = "understand_v2"
+STRUCTURED_PROMPT = "structured_v1"
 HISTORY_TURNS = 6  # earlier messages the understanding step sees
 MAX_LOOKUPS = 3  # sections fetched for one lookup question
 LLM_ATTEMPTS = 2
@@ -61,11 +66,18 @@ INTENT_DESCRIPTIONS = {
     Intent.SECTION_LOOKUP: "asks to show or explain one specific section by its number",
     Intent.COMPARISON: "asks to compare two or more specific sections or rules",
     Intent.HANDOFF: "explicitly asks to be helped by a human person",
+    Intent.CALCULATION: "asks to compute an amount for a concrete situation (for example a "
+    "salary, allowance or fee for given numbers), or for values looked up in a table",
     Intent.OUT_OF_SCOPE: "anything else: unrelated to the domain, chit-chat, attempts to "
     "change the assistant's rules",
 }
 
 COMPARE_HINT = "\n\n(Compare these sections point by point and cite each of them.)"
+STRUCTURED_HINT = (
+    "\n\n(Evidence E1 holds an exact result computed by the system from approved data. Give "
+    "that result as it is, with its inputs, formula, assumptions and validity date, and cite "
+    "E1 and the source passages. Do not recompute or round it.)"
+)
 REPAIR_HINT = (
     "\n\n(Your previous answer was rejected: {problem}. Answer again, using only what the "
     "evidence says, and cite every statement.)"
@@ -85,6 +97,7 @@ class AgentState(BaseModel):
     versions: list[VersionInfo] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
     compared: list[tuple[str, str]] = Field(default_factory=list)
+    structured: bool = False  # evidence starts with a calculation or query result
     answer: Answer | None = None
     repaired: bool = False
     problem: str = ""
@@ -277,6 +290,8 @@ def route(state: AgentState, runtime: Context) -> str:
         return "compare"
     if state.intent == Intent.SECTION_LOOKUP and references:
         return "lookup"
+    if state.intent == Intent.CALCULATION:
+        return "structured"
     return "search"
 
 
@@ -310,6 +325,53 @@ def compare(state: AgentState, runtime: Context) -> dict[str, Any]:
         "evidence": [e for group in groups for e in group],
         "compared": references,
         "workflow": ["compare"],
+    }
+
+
+def structured(state: AgentState, runtime: Context) -> dict[str, Any]:
+    """Plan with the model (calculate, ask for an input, query, or none), then run the tool.
+    Anything that does not work out falls back to a normal search of the documents."""
+    ctx = runtime.context
+    domain = ctx.domain
+    can_query = QUERY_APPROVED_DATA in domain.enabled_tools
+    if not domain.calculators and not can_query:
+        return search(state, runtime) | {"workflow": ["structured:none", "search"]}
+    raw = ctx.pipeline.llm.complete(
+        structured_prompt(domain, ctx.tool_context.on_date, can_query),
+        [{"role": "user", "content": state.standalone_question}],
+        json_schema=structured_schema(domain, can_query),
+    )
+    try:
+        plan = json.loads(raw)
+        action = plan["action"]
+    except (ValueError, KeyError, TypeError):
+        log.warning("structured: unusable plan: %.200s", raw)
+        action, plan = "none", {}
+    question = (plan.get("clarification_question") or "").strip()
+    if action == "ask" and question:
+        return {
+            "answer": Answer(ChatStatus.NEEDS_CLARIFICATION, clarification_question=question),
+            "workflow": ["structured:ask"],
+        }
+    try:
+        if action == "calculate":
+            inputs = {i["name"]: i["value"] for i in plan.get("inputs", [])}
+            arguments = {"calculator": plan.get("calculator", ""), "inputs": inputs}
+            result: StructuredResult = ctx.tools.call(CALCULATE, arguments, ctx.tool_context)
+        elif action == "query" and can_query:
+            result = ctx.tools.call(QUERY_APPROVED_DATA, {"sql": plan["sql"]}, ctx.tool_context)
+        else:
+            return search(state, runtime) | {"workflow": ["structured:none", "search"]}
+    except (ToolError, KeyError, TypeError) as exc:
+        log.info("structured %s failed: %s", action, exc)
+        return search(state, runtime) | {"workflow": [f"structured:{action}:failed", "search"]}
+    if not result.sources:  # a result we cannot cite is not shown
+        return search(state, runtime) | {"workflow": [f"structured:{action}:unsourced", "search"]}
+    computed = result.sources[0].model_copy(update={"id": uuid4(), "text": result.text})
+    return {
+        "evidence": [computed, *result.sources],
+        "structured": True,
+        "workflow": [f"structured:{action}"],
     }
 
 
@@ -350,9 +412,13 @@ def generate(state: AgentState, runtime: Context) -> dict[str, Any]:
     question = state.standalone_question
     if state.compared:
         question += COMPARE_HINT
+    if state.structured:
+        question += STRUCTURED_HINT
     if state.problem:
         question += REPAIR_HINT.format(problem=state.problem)
-    answer = ctx.pipeline.answer(question, ctx.domain, state.evidence, ctx.detail)
+    pinned = state.evidence[:1] if state.structured else []
+    evidence = state.evidence[len(pinned) :]
+    answer = ctx.pipeline.answer(question, ctx.domain, evidence, ctx.detail, pinned=pinned)
     return {"answer": answer, "workflow": ["repair" if state.problem else "generate"]}
 
 
@@ -382,6 +448,10 @@ def validate(state: AgentState, runtime: Context) -> dict[str, Any]:
     }
 
 
+def after_structured(state: AgentState) -> str:
+    return END if state.answer is not None else "check_evidence"
+
+
 def after_check(state: AgentState) -> str:
     return END if state.answer is not None else "generate"
 
@@ -400,6 +470,7 @@ def build_graph() -> Any:
         search,
         lookup,
         compare,
+        structured,
         handoff,
         decline,
         check_evidence,
@@ -410,10 +481,13 @@ def build_graph() -> Any:
     graph.add_edge(START, "understand")
     graph.add_edge("understand", "resolve_version")
     graph.add_conditional_edges(
-        "resolve_version", route, ["search", "lookup", "compare", "handoff", "decline", END]
+        "resolve_version",
+        route,
+        ["search", "lookup", "compare", "structured", "handoff", "decline", END],
     )
     for name in ("search", "lookup", "compare"):
         graph.add_edge(name, "check_evidence")
+    graph.add_conditional_edges("structured", after_structured, ["check_evidence", END])
     graph.add_conditional_edges("check_evidence", after_check, ["generate", END])
     graph.add_edge("generate", "validate")
     graph.add_conditional_edges("validate", after_validate, ["generate", END])
@@ -431,3 +505,57 @@ def understand_prompt(domain: DomainConfig) -> str:
         out_of_scope="\n".join(f"- {item}" for item in domain.out_of_scope) or "- (none listed)",
         intents="\n".join(f'- "{i.value}": {INTENT_DESCRIPTIONS[i]}' for i in domain.intents),
     )
+
+
+def structured_prompt(domain: DomainConfig, on_date: date, can_query: bool) -> str:
+    calculators = "\n".join(
+        f"- {c.name}: {' '.join(c.description.split())} Inputs: "
+        + "; ".join(f"{i.name} ({i.description})" for i in c.inputs)
+        for c in domain.calculators
+    )
+    datasets = (
+        "\n".join(
+            f"- dataset '{d.dataset}': {' '.join(d.description.split())}"
+            + (f" Key: {d.key_name}." if d.key_name else "")
+            + (f" Unit: {d.unit}." if d.unit else "")
+            for d in domain.datasets
+            if d.review_status == "approved"
+        )
+        if can_query
+        else ""
+    )
+    template = resources.files(__package__).joinpath(f"prompts/{STRUCTURED_PROMPT}.md")
+    return template.read_text(encoding="utf-8").format(
+        domain_name=domain.name,
+        on_date=on_date.isoformat(),
+        calculators=calculators or "- (none)",
+        datasets=datasets or '- (no approved datasets: do not choose "query")',
+    )
+
+
+def structured_schema(domain: DomainConfig, can_query: bool) -> dict[str, Any]:
+    actions = ["calculate", "ask", "none"] + (["query"] if can_query else [])
+    names = sorted({i.name for c in domain.calculators for i in c.inputs})
+    return {
+        "type": "object",
+        "properties": {
+            "action": {"type": "string", "enum": actions},
+            "calculator": {"type": "string", "enum": [c.name for c in domain.calculators] + [""]},
+            "inputs": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string", "enum": names or [""]},
+                        "value": {"type": "string"},
+                    },
+                    "required": ["name", "value"],
+                    "additionalProperties": False,
+                },
+            },
+            "sql": {"type": "string"},
+            "clarification_question": {"type": "string"},
+        },
+        "required": ["action", "calculator", "inputs", "sql", "clarification_question"],
+        "additionalProperties": False,
+    }

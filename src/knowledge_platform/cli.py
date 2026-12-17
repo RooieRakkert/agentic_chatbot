@@ -339,5 +339,55 @@ def _check_gates(candidate: Any, domain_dir: Path, baseline: Any) -> None:
     typer.echo(f"PASSED  {candidate.run_id}{against}")
 
 
+structured_app = typer.Typer(help="Structured datasets of a domain pack (blueprint §12.3).")
+app.add_typer(structured_app, name="structured")
+
+
+@structured_app.command("extract")
+def structured_extract(
+    domain: Annotated[str, typer.Option(help="Domain id.")],
+    dataset: Annotated[str, typer.Option(help="Dataset name (structured/<name>.yaml).")],
+) -> None:
+    """Fill a dataset's rows from its source tables; the file becomes a draft for review."""
+    from knowledge_platform.db.session import get_sessionmaker
+    from knowledge_platform.storage.local import LocalBlobStore
+    from knowledge_platform.structured import datasets as ds
+
+    config, domain_dir = _load(domain)
+    try:
+        found = ds.load_datasets(domain_dir)
+        if dataset not in found:
+            raise ds.DatasetError(f"no structured/{dataset}.yaml in {domain_dir}")
+        blobs = LocalBlobStore(get_settings().blob_dir)
+        updated, report = ds.extract(found[dataset], config, get_sessionmaker(), blobs)
+    except ds.DatasetError as exc:
+        typer.echo(f"FAILED  {exc}", err=True)
+        raise typer.Exit(1) from None
+    path = ds.save_dataset(domain_dir, updated)
+    for problem in report.problems:
+        typer.echo(f"CHECK   {problem}", err=True)
+    typer.echo(
+        f"EXTRACTED  {report.rows} row(s) -> {path} (draft); {report.confirmed} confirmed "
+        f"against the page text, {len(report.problems)} to check"
+    )
+
+
+@structured_app.command("load")
+def structured_load(domain: Annotated[str, typer.Option(help="Domain id.")]) -> None:
+    """Write the domain's datasets to the database (only approved rows are ever used)."""
+    from knowledge_platform.db.session import get_sessionmaker
+    from knowledge_platform.structured import datasets as ds
+
+    config, domain_dir = _load(domain)
+    try:
+        found = ds.load_datasets(domain_dir)
+        counts = ds.load(found, config, get_sessionmaker())
+    except ds.DatasetError as exc:
+        typer.echo(f"FAILED  {exc}", err=True)
+        raise typer.Exit(1) from None
+    for name, count in counts.items():
+        typer.echo(f"LOADED  {name}: {count} row(s), {found[name].review_status}")
+
+
 if __name__ == "__main__":
     app()

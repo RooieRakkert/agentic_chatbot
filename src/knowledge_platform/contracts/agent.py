@@ -11,6 +11,8 @@ GET_SECTION = "get_section"
 COMPARE_SECTIONS = "compare_sections"
 GET_APPLICABLE_VERSION = "get_applicable_version"
 REQUEST_HUMAN_REVIEW = "request_human_review"
+CALCULATE = "calculate"
+QUERY_APPROVED_DATA = "query_approved_data"
 
 TOOL_NAMES = (
     SEARCH_KNOWLEDGE,
@@ -18,6 +20,8 @@ TOOL_NAMES = (
     COMPARE_SECTIONS,
     GET_APPLICABLE_VERSION,
     REQUEST_HUMAN_REVIEW,
+    CALCULATE,
+    QUERY_APPROVED_DATA,
 )
 
 INTENT_TOOLS: dict[Intent, list[str]] = {
@@ -26,6 +30,7 @@ INTENT_TOOLS: dict[Intent, list[str]] = {
     Intent.COMPARISON: [COMPARE_SECTIONS, SEARCH_KNOWLEDGE],
     Intent.HANDOFF: [REQUEST_HUMAN_REVIEW],
     Intent.OUT_OF_SCOPE: [],
+    Intent.CALCULATION: [CALCULATE],  # query_approved_data is optional
 }
 
 

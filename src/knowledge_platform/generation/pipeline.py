@@ -1,6 +1,7 @@
 """Question -> evidence -> verified answer. Shared by the chat service and the evaluation runner,
 so evaluations measure exactly what users get."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -43,8 +44,10 @@ class AnswerPipeline:
         domain: DomainConfig,
         evidence: list[Evidence],
         detail: ResponseDetail = ResponseDetail.STANDARD,
+        pinned: Sequence[Evidence] = (),
     ) -> Answer:
-        """Raises LLMError when the provider fails."""
+        """Raises LLMError when the provider fails. `pinned` passages (e.g. a computed result)
+        come first and are shown as they are, without parent expansion."""
         config = self.retrieval_config(domain)
         strong = [e for e in evidence if e.score >= config.min_evidence_score]
         if not strong:
@@ -55,7 +58,7 @@ class AnswerPipeline:
         return generate_answer(
             question,
             domain,
-            build_package(strong, self.settings.max_context_tokens),
+            build_package([*pinned, *strong], self.settings.max_context_tokens),
             self.llm,
             persona=self.persona(domain),
             detail=detail,

@@ -6,6 +6,8 @@ import yaml
 from pydantic import ValidationError
 
 from knowledge_platform.contracts import DomainConfig
+from knowledge_platform.contracts.structured import DatasetSummary
+from knowledge_platform.structured.datasets import DatasetError, load_datasets
 
 DOMAIN_FILE = "domain.yaml"
 VOCABULARY_FILE = "vocabulary.yaml"  # optional synonyms for lexical search
@@ -39,6 +41,10 @@ def load_domain(domain_dir: Path) -> DomainConfig:
         except yaml.YAMLError as exc:
             raise DomainPackError(f"{vocabulary_path}: invalid YAML\n  {exc}") from None
 
+    try:
+        raw["datasets"] = [DatasetSummary.of(d) for d in load_datasets(domain_dir).values()]
+    except DatasetError as exc:
+        raise DomainPackError(str(exc)) from None
     try:
         config = DomainConfig.model_validate(raw)
     except ValidationError as exc:

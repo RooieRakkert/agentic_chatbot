@@ -22,3 +22,17 @@ nothing under `src/` may refer to it (PLAN rule R1).
   domain packs with their own scope rules, never mixed in here.
 - **Older versions** (2023-2025 and earlier) are added in Phase 8 as extra `sources` entries
   with the same `document: cao_ziekenhuizen` key and their own validity periods.
+
+## Tables and calculators (Phase 7)
+
+`structured/inpassingstabel.yaml` holds the four inpassingstabellen of Bijlage M (ip-nr 1-100,
+monthly salary at 36 hours, valid 1-2-2025, 1-8-2025, 1-2-2026 and 1-8-2026), extracted with
+`kp structured extract` and checked cell by cell against the PDF text.
+`structured/salarisparameters.yaml` holds two values copied by hand: the 8.33% year-end bonus
+(art. 7.4.1) and the 36-hour basis of the salary tables (p. 59; the ingested text places that
+note under art. 7.6.2 lid 2, so the source points there).
+
+Both are **drafts**: a reviewer checks them and sets `review_status: approved` and
+`reviewed_by`. The calculators `maandsalaris` and `eindejaarsuitkering` in `domain.yaml`
+work once they are approved. `maandsalaris` assumes pro rata for hours other than 36 (the CAO
+names the factor 38/36 for 38 hours) and is limited to 1-38 hours.

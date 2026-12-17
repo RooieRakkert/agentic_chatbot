@@ -88,6 +88,12 @@ class Retriever(Protocol):
         """The passages of one section and its subsections, in document order."""
         ...
 
+    def sections_by_id(
+        self, section_ids: list[UUID], domain: DomainConfig, *, on_date: date
+    ) -> list[Evidence]:
+        """The passages of the given sections and their subsections, in document order."""
+        ...
+
     def section_view(self, section_id: UUID, domain: DomainConfig) -> SectionView | None:
         """A stored section with its subsections as one text; None outside the domain."""
         ...

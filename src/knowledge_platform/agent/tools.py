@@ -26,14 +26,19 @@ from knowledge_platform.contracts import (
     VersionInfo,
 )
 from knowledge_platform.contracts.agent import (
+    CALCULATE,
     COMPARE_SECTIONS,
     GET_APPLICABLE_VERSION,
     GET_SECTION,
+    QUERY_APPROVED_DATA,
     REQUEST_HUMAN_REVIEW,
     SEARCH_KNOWLEDGE,
 )
+from knowledge_platform.contracts.structured import Calculation
 from knowledge_platform.db import models
 from knowledge_platform.observability.tracing import span
+from knowledge_platform.structured.calculators import CalculationError, Calculators
+from knowledge_platform.structured.text2sql import ApprovedData, QueryRejected, QueryResult
 
 ROLE_RANK = {Role.USER: 0, Role.CURATOR: 1, Role.ADMIN: 2}
 
@@ -79,6 +84,25 @@ class ReviewArgs(Args):
 
 class NoArgs(Args):
     pass
+
+
+class CalculateArgs(Args):
+    calculator: str = Field(max_length=64)
+    inputs: dict[str, str | int | float] = Field(max_length=10)
+
+
+class QueryArgs(Args):
+    sql: str = Field(min_length=1, max_length=2000)
+
+
+@dataclass(frozen=True)
+class StructuredResult:
+    """A calculation or query result, as text for the model, with its source passages."""
+
+    text: str
+    sources: list[Evidence]
+    calculation: Calculation | None = None
+    query: QueryResult | None = None
 
 
 @dataclass(frozen=True)
@@ -172,6 +196,30 @@ def default_tools(sessions: sessionmaker[Session], retriever: Retriever) -> Tool
             session.flush()
             return request.id
 
+    calculators = Calculators(sessions)
+    approved = ApprovedData(sessions)
+
+    def sources(section_ids: list[UUID], ctx: ToolContext) -> list[Evidence]:
+        unique = list(dict.fromkeys(section_ids))
+        return retriever.sections_by_id(unique, ctx.domain, on_date=ctx.on_date)
+
+    def calculate(args: CalculateArgs, ctx: ToolContext) -> StructuredResult:
+        try:
+            result = calculators.run(ctx.domain, args.calculator, args.inputs, ctx.on_date)
+        except CalculationError as exc:
+            raise ToolError(str(exc)) from None
+        ids = [UUID(p.source_section_id) for p in result.parameters if p.source_section_id]
+        return StructuredResult(result.explain(), sources(ids, ctx), calculation=result)
+
+    def query(args: QueryArgs, ctx: ToolContext) -> StructuredResult:
+        try:
+            result = approved.query(args.sql, ctx.domain.id)
+        except QueryRejected as exc:
+            raise ToolError(str(exc)) from None
+        ids = approved.source_sections(result.sql, ctx.domain.id, ctx.on_date)
+        text = f"Rows from the approved data (query: {result.sql}):\n{result.as_text()}"
+        return StructuredResult(text, sources(ids, ctx), query=result)
+
     short = 10.0
     tools = [
         Tool(SEARCH_KNOWLEDGE, "Hybrid search of the documents", SearchArgs, search),
@@ -179,6 +227,10 @@ def default_tools(sessions: sessionmaker[Session], retriever: Retriever) -> Tool
         Tool(COMPARE_SECTIONS, "Two or more sections", CompareArgs, compare, timeout_seconds=short),
         Tool(GET_APPLICABLE_VERSION, "Versions valid", NoArgs, versions, timeout_seconds=short),
         Tool(REQUEST_HUMAN_REVIEW, "Hand to a person", ReviewArgs, review, timeout_seconds=short),
+        Tool(
+            CALCULATE, "Run a declared calculator", CalculateArgs, calculate, timeout_seconds=short
+        ),
+        Tool(QUERY_APPROVED_DATA, "Guarded SELECT", QueryArgs, query, timeout_seconds=short),
     ]
     return ToolBox({tool.name: tool for tool in tools})
 

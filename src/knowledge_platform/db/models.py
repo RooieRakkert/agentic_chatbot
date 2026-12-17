@@ -21,6 +21,7 @@ from sqlalchemy import (
     Index,
     Integer,
     MetaData,
+    Numeric,
     String,
     Table,
     Text,
@@ -286,4 +287,41 @@ class ReviewRequest(Base):
     user_id: Mapped[str] = mapped_column(String(128), index=True)
     question: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), server_default="open")
+    created_at: Mapped[datetime] = _created_at()
+
+
+class StructuredProvision(Base):
+    """A value taken from a reviewed source table or rule (blueprint §12.3), with provenance.
+
+    Loaded from the domain pack's `structured/*.yaml`. The source text stays the authority; only
+    rows with review_status 'approved' are used by calculators and the `approved_provisions` view.
+    """
+
+    __tablename__ = "structured_provisions"
+    __table_args__ = (
+        UniqueConstraint("domain_id", "dataset", "key", "effective_from"),
+        CheckConstraint("review_status IN ('draft', 'approved', 'rejected')", name="review_status"),
+        CheckConstraint("value_numeric IS NOT NULL OR value_text IS NOT NULL", name="has_value"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    domain_id: Mapped[str] = _domain_fk()
+    dataset: Mapped[str] = mapped_column(String(64))
+    topic: Mapped[str] = mapped_column(Text)
+    description: Mapped[str] = mapped_column(Text)  # what the dataset holds, for the model
+    provision_type: Mapped[str] = mapped_column(String(32))  # 'table_value' | 'parameter'
+    key: Mapped[str] = mapped_column(String(64), server_default="")  # row key; '' for scalars
+    value_numeric: Mapped[Any | None] = mapped_column(Numeric)
+    value_text: Mapped[str | None] = mapped_column(Text)
+    unit: Mapped[str | None] = mapped_column(String(32))
+    conditions: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    effective_from: Mapped[date | None] = mapped_column(Date)
+    effective_until: Mapped[date | None] = mapped_column(Date)  # inclusive
+    source_section_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("sections.id", ondelete="SET NULL")
+    )
+    source_ref: Mapped[str] = mapped_column(Text)  # e.g. "p.142 table row 12, column 'in euro'"
+    extraction_method: Mapped[str] = mapped_column(String(32))
+    review_status: Mapped[str] = mapped_column(String(16))  # no default: mandatory
+    reviewed_by: Mapped[str | None] = mapped_column(String(128))
     created_at: Mapped[datetime] = _created_at()

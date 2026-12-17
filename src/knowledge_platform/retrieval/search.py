@@ -56,9 +56,16 @@ def section_chunks(
             )
         )
     )
-    if not found_ids:
+    return subtree_chunks(session, found_ids, domain, on_date)
+
+
+def subtree_chunks(
+    session: Session, section_ids: list[UUID], domain: DomainConfig, on_date: date
+) -> list[UUID]:
+    """Searchable chunks of the given sections and everything under them, in document order."""
+    if not section_ids:
         return []
-    subtree = session.scalars(DESCENDANTS_SQL, {"ids": found_ids}).all()
+    subtree = session.scalars(DESCENDANTS_SQL, {"ids": section_ids}).all()
     return list(
         session.scalars(
             searchable_chunks(domain.id, on_date)

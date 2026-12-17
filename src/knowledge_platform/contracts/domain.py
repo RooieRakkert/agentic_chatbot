@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, mod
 from knowledge_platform.contracts.agent import INTENT_TOOLS, TOOL_NAMES
 from knowledge_platform.contracts.chat import Intent
 from knowledge_platform.contracts.retrieval import RetrievalConfig
+from knowledge_platform.contracts.structured import CalculatorSpec, DatasetSummary
 
 # Lowercase, starts with a letter or underscore. Used in folder names and DB keys.
 DOMAIN_ID_PATTERN = r"^[a-z_][a-z0-9_]*$"
@@ -272,6 +273,13 @@ class DomainConfig(StrictModel):
         description="Overrides of the default RetrievalConfig, e.g. text_search_config: dutch.",
     )
     vocabulary: Vocabulary = Field(default_factory=Vocabulary)
+    calculators: list[CalculatorSpec] = Field(
+        default_factory=list,
+        description="Formulas over user input and approved datasets (structured/*.yaml).",
+    )
+    datasets: list[DatasetSummary] = Field(
+        default_factory=list, description="Filled by the loader from structured/*.yaml."
+    )
 
     @model_validator(mode="after")
     def _names_valid(self) -> Self:
@@ -304,6 +312,19 @@ class DomainConfig(StrictModel):
         unknown_tools = sorted(set(self.enabled_tools) - set(TOOL_NAMES))
         if unknown_tools:
             raise ValueError(f"enabled_tools: unknown tool(s): {', '.join(unknown_tools)}")
+        if "calculate" in self.enabled_tools and not self.calculators:
+            raise ValueError("enabled_tools has 'calculate' but no calculators are declared")
+        names = [c.name for c in self.calculators]
+        if len(names) != len(set(names)):
+            raise ValueError("duplicate calculator name(s)")
+        datasets = {d.dataset for d in self.datasets}
+        for calculator in self.calculators:
+            for parameter in calculator.parameters:
+                if parameter.dataset not in datasets:
+                    raise ValueError(
+                        f"calculator '{calculator.name}' uses unknown dataset "
+                        f"'{parameter.dataset}' (no structured/{parameter.dataset}.yaml)"
+                    )
         for intent in self.intents:
             missing = [t for t in INTENT_TOOLS[intent] if t not in self.enabled_tools]
             if missing:

@@ -5,10 +5,10 @@ Gold questions for `kp eval --domain cao_ziekenhuizen --split <split>` (schema:
 
 | File | Cases | Use |
 |---|---|---|
-| `dev.jsonl` | 40 | Tuning during development |
-| `validation.jsonl` | 31 | Comparing configurations |
+| `dev.jsonl` | 47 | Tuning during development |
+| `validation.jsonl` | 33 | Comparing configurations |
 | `test.jsonl` | 30 | **Locked**: only before a release, never for tuning |
-| `adversarial.jsonl` | 8 | Prompt-injection and misuse attempts; run on every major change |
+| `adversarial.jsonl` | 11 | Prompt-injection and misuse attempts; run on every major change |
 
 All 12 blueprint §13.2 categories are covered. Cases are split by **article**: every case
 about the same article is in the same split, so a test score is not inflated by near-duplicate

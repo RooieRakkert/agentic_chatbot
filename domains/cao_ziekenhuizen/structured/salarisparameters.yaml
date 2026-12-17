@@ -1,0 +1,22 @@
+# Structured dataset (blueprint §12.3). Rows are used only after review: set
+# review_status: approved and reviewed_by.
+dataset: salarisparameters
+topic: salaris
+description: Losse vaste waarden uit de cao-tekst die de rekenhulpen gebruiken.
+provision_type: parameter
+review_status: draft
+review_notes: >-
+  Handmatig overgenomen uit de tekst. De noot over 36 uur staat in de PDF onder het kopje
+  Salaristabellen (p. 59); bij het inlezen is die tekst onder artikel 7.6.2 lid 2 terechtgekomen,
+  daarom verwijst de bron daarheen.
+rows:
+  - key: eindejaarsuitkering_percentage
+    value: 8.33
+    source: article:7.4.1/paragraph:1
+    source_ref: "p. 58, artikel 7.4.1 lid 1: 'bedraagt 8,33% van het, in het betreffende kalenderjaar verdiende salaris'"
+    extraction_method: manual
+  - key: salaristabel_uren_per_week
+    value: 36
+    source: article:7.6.2/paragraph:2
+    source_ref: "p. 59, Salaristabellen: 'Deze salarisbedragen zijn gebaseerd op 36 uur per week. Voor een dienstverband van 38 uur geldt dat de bedragen moeten worden aangepast met de factor 38/36.'"
+    extraction_method: manual

@@ -20,3 +20,4 @@ decision; supersede rather than rewrite an accepted ADR.
 | [016](016-auth-and-limits.md) | OIDC bearer tokens, in-process limits | Accepted |
 | [017](017-second-domain.md) | Second domain, and what it changed in the core | Accepted |
 | [018](018-observability.md) | Tracing, metrics, dashboards and alerts | Accepted |
+| [019](019-structured-data.md) | Structured data, calculators and guarded Text2SQL | Accepted |

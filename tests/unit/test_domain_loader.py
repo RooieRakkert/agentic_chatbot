@@ -152,3 +152,79 @@ def test_missing_and_malformed_files(tmp_path: Path) -> None:
 def test_only_the_fixture_pack_is_test_only(domains_dir: Path) -> None:
     configs = [load_domain(d) for d in discover_domain_dirs(domains_dir)]
     assert {c.id for c in configs if c.test_only} == {"_fixture"}
+
+
+CALCULATOR = """\
+enabled_tools: [search_knowledge, calculate]
+calculators:
+  - name: total
+    description: Price for a size and a count.
+    inputs:
+      - {name: size, description: size, type: key}
+      - {name: count, description: how many, type: integer, minimum: 1}
+    parameters:
+      - {name: price, dataset: prices, key_from_input: size}
+    formula: price * count
+    result_unit: EUR
+"""
+DATASET = """\
+dataset: prices
+topic: prices
+description: Price per size.
+provision_type: table_value
+review_status: {status}
+{reviewer}rows:
+  - {{key: S, value: 10, source: "part:1", source_ref: "p. 1", extraction_method: manual}}
+"""
+
+
+def test_calculators_and_datasets_are_loaded_and_checked(tmp_path: Path) -> None:
+    pack = write_pack(tmp_path, content=VALID_YAML.format(id="demo") + CALCULATOR)
+    with pytest.raises(DomainPackError, match="unknown dataset 'prices'"):
+        load_domain(pack)
+
+    (pack / "structured").mkdir()
+    dataset = pack / "structured" / "prices.yaml"
+    dataset.write_text(DATASET.format(status="approved", reviewer=""))
+    with pytest.raises(DomainPackError, match="needs reviewed_by"):
+        load_domain(pack)
+
+    dataset.write_text(DATASET.format(status="draft", reviewer=""))
+    config = load_domain(pack)
+    assert config.calculators[0].name == "total"
+    assert config.datasets[0].dataset == "prices"
+    assert config.datasets[0].review_status == "draft"
+
+    (pack / "structured" / "other.yaml").write_text(DATASET.format(status="draft", reviewer=""))
+    with pytest.raises(DomainPackError, match="must match the file name"):
+        load_domain(pack)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (("formula: price * count", "formula: price * size"), "key inputs"),
+        (("formula: price * count", "formula: price * vat"), "unknown names"),
+        (("formula: price * count", "formula: __import__('os')"), "not allowed"),
+        (("key_from_input: size", "key_from_input: colour"), "unknown input 'colour'"),
+        (("[search_knowledge, calculate]", "[search_knowledge]"), None),
+    ],
+)
+def test_calculator_definitions_are_validated(
+    tmp_path: Path, change: tuple[str, str], message: str | None
+) -> None:
+    content = VALID_YAML.format(id="demo") + CALCULATOR.replace(*change)
+    pack = write_pack(tmp_path, content=content)
+    (pack / "structured").mkdir()
+    (pack / "structured" / "prices.yaml").write_text(DATASET.format(status="draft", reviewer=""))
+    if message is None:  # calculators without the tool are allowed (not offered to the agent)
+        load_domain(pack)
+        return
+    with pytest.raises(DomainPackError, match=message):
+        load_domain(pack)
+
+
+def test_calculate_tool_needs_calculators(tmp_path: Path) -> None:
+    content = VALID_YAML.format(id="demo") + "enabled_tools: [search_knowledge, calculate]\n"
+    with pytest.raises(DomainPackError, match="no calculators"):
+        load_domain(write_pack(tmp_path, content=content))

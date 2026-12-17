@@ -54,6 +54,18 @@ Ingest downloads the pinned PDF, checks its sha256 and splits it into sections a
 (QA report in the `appdata` volume). Embed downloads the e5 embedding model once (1 GB) and
 embeds all chunks, a few minutes on CPU.
 
+Then load the reviewed tables (salary tables and fixed values, `domains/<id>/structured/`):
+
+```powershell
+docker compose exec api kp structured load --domain cao_ziekenhuizen
+```
+
+Calculations ("what do I earn at ip-nr 50 and 32 hours?") use only datasets whose file says
+`review_status: approved`. To re-extract a table after a new CAO version, run
+`kp structured extract --domain <id> --dataset <name>`: it rewrites the rows from the
+ingested tables, checks each value against the PDF page text and sets the file back to
+`draft` for review (ADR-019).
+
 ## 4. Ask questions
 
 Open http://localhost:8501, pick *CAO Ziekenhuizen*, and try:

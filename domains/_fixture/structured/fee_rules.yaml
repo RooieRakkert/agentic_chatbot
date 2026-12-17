@@ -1,0 +1,7 @@
+dataset: fee_rules
+topic: fees
+description: Single values from the fee rules.
+provision_type: parameter
+review_status: draft  # deliberately not approved: tests check it is never used
+rows:
+  - {key: reduced_share, value: 0.5, source: "rule:A2", source_ref: "Rule A2: 'pay half the fee'", extraction_method: manual}

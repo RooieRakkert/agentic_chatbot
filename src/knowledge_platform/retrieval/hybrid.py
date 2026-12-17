@@ -37,6 +37,7 @@ from knowledge_platform.retrieval.search import (
     exact_search,
     lexical_search,
     section_chunks,
+    subtree_chunks,
     vector_search,
 )
 
@@ -145,6 +146,16 @@ class HybridRetriever:
         order; empty if there is no such section."""
         with self.sessions() as session:
             ids = section_chunks(session, [(level, label.lower())], domain, on_date)
+            rows = evidence_rows(session, ids)
+            paths = section_paths(session, [r.section_id for r in rows.values()], domain)
+        return [_evidence(rows[i], paths, EXACT_MATCH_SCORE) for i in ids]
+
+    def sections_by_id(
+        self, section_ids: list[UUID], domain: DomainConfig, *, on_date: date
+    ) -> list[Evidence]:
+        """The passages of the given sections (with subsections) valid on `on_date`."""
+        with self.sessions() as session:
+            ids = subtree_chunks(session, section_ids, domain, on_date)
             rows = evidence_rows(session, ids)
             paths = section_paths(session, [r.section_id for r in rows.values()], domain)
         return [_evidence(rows[i], paths, EXACT_MATCH_SCORE) for i in ids]
