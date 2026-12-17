@@ -139,6 +139,10 @@ def evaluate(
     ] = None,
     judge: Annotated[bool, typer.Option(help="Also grade answers with the LLM judge.")] = False,
     limit: Annotated[int | None, typer.Option(help="Only the first N cases.")] = None,
+    resume: Annotated[
+        bool,
+        typer.Option(help="Continue an interrupted run: skip cases it already finished."),
+    ] = False,
     gate: Annotated[
         bool,
         typer.Option(help="Check the release gates against the previous run; exit 1 on failure."),
@@ -159,10 +163,13 @@ def evaluate(
                 os.environ[f"KP_{key.upper()}"] = str(value)
         get_settings.cache_clear()
 
-    from knowledge_platform.contracts.evaluation import EvalMode
+    import hashlib
+
+    from knowledge_platform.contracts.evaluation import CaseResult, EvalMode
     from knowledge_platform.db.session import get_sessionmaker
     from knowledge_platform.embedding import embedders
     from knowledge_platform.evaluation.judge import Judge
+    from knowledge_platform.evaluation.partial import PartialRun, ResumeError
     from knowledge_platform.evaluation.reports import write_run
     from knowledge_platform.evaluation.runner import DatasetError, load_dataset, run_eval
     from knowledge_platform.generation.llm import llms
@@ -182,12 +189,45 @@ def evaluate(
     embedder.embed_query("warm-up")  # load the model now, not inside the first case's latency
     pipeline = AnswerPipeline(HybridRetriever(sessions, embedder), llm, settings)
 
-    def progress(done: int, total: int) -> None:
-        if done % 10 == 0 or done == total:
-            typer.echo(f"  {done}/{total}")
+    cases = cases[:limit]
+    partial = PartialRun(
+        settings.eval_dir / domain_config.id,
+        split,
+        mode,
+        {
+            "dataset_sha256": sha,
+            "judge": judge,
+            "config_sha256": hashlib.sha256(config.read_bytes()).hexdigest() if config else None,
+        },
+    )
+    finished: dict[str, CaseResult] = {}
+    if resume:
+        try:
+            saved = partial.load()
+        except ResumeError as exc:
+            typer.echo(f"FAILED  {exc}", err=True)
+            raise typer.Exit(1) from None
+        wanted = {case.case_id for case in cases}
+        # Failed cases run again: the error may have been the LLM server restarting.
+        finished = {k: r for k, r in saved.items() if k in wanted and not r.error}
+        typer.echo(f"  resuming: {len(finished)} of {len(cases)} case(s) already done")
+    partial.start(finished)
+    timings: list[float] = []
+    todo = len(cases) - len(finished)
+
+    def progress(number: int, total: int, result: CaseResult, seconds: float) -> None:
+        partial.append(result)
+        timings.append(seconds)
+        left = todo - len(timings)
+        eta = left * sum(timings) / len(timings)
+        outcome = "ERROR" if result.error else (result.status or "retrieved")
+        typer.echo(
+            f"  [{number:>{len(str(total))}}/{total}] {result.case_id:<14} {outcome:<12}"
+            f" {seconds:6.1f}s  ETA {int(eta // 60)}m{int(eta % 60):02d}s"
+        )
 
     run = run_eval(
-        cases[:limit],
+        cases,
         domain_config,
         pipeline,
         sessions,
@@ -196,8 +236,10 @@ def evaluate(
         dataset_sha256=sha,
         judge=Judge(llm) if judge else None,
         progress=progress,
+        done=finished,
     )
     json_path, md_path = write_run(run, settings.eval_dir / domain_config.id)
+    partial.remove()
     for name, value in run.aggregate.items():
         if not name.startswith("latency"):
             typer.echo(f"  {name:<28} {value:.3f}")

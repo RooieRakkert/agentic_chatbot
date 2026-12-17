@@ -16,12 +16,12 @@ def reply(content: str, finish: str = "stop") -> dict[str, Any]:
 def fake_post(monkeypatch: pytest.MonkeyPatch, response: httpx.Response) -> list[dict[str, Any]]:
     sent: list[dict[str, Any]] = []
 
-    def post(url: str, *, json: dict[str, Any], timeout: float) -> httpx.Response:
+    def post(self: httpx.Client, url: str, *, json: dict[str, Any]) -> httpx.Response:
         sent.append(json)
         response.request = httpx.Request("POST", url)
         return response
 
-    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx.Client, "post", post)
     return sent
 
 
@@ -58,10 +58,10 @@ def test_failures_become_llm_errors(
 
 
 def test_unreachable_server_is_an_llm_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    def post(url: str, **_: Any) -> httpx.Response:
+    def post(self: httpx.Client, url: str, **_: Any) -> httpx.Response:
         raise httpx.ConnectError("refused")
 
-    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setattr(httpx.Client, "post", post)
 
     with pytest.raises(LLMError):
         OpenAICompatibleLLM().complete("s", [{"role": "user", "content": "hi"}])

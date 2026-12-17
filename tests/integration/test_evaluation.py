@@ -86,3 +86,32 @@ def test_agent_run_records_intent_and_workflow(service: ChatService, domains_dir
     assert by_id["fx-001"].workflow[:3] == ["understand:question", "version:2025", "search"]
     assert "latency_total_ms_p50" in result.aggregate
     assert result.aggregate["errors"] == 0
+
+
+def test_progress_per_case_and_resume_skips_finished_cases(
+    service: ChatService, domains_dir: Path
+) -> None:
+    domain: DomainConfig = service.domains["_fixture"]
+    cases, sha = load_dataset(domains_dir / "_fixture", "dev")
+    first = run(service, domains_dir, EvalMode.RETRIEVAL)
+    finished = {r.case_id: r for r in first.cases[:3]}
+    seen: list[tuple[int, int, str]] = []
+
+    resumed = run_eval(
+        cases,
+        domain,
+        AnswerPipeline(service.retriever, ScriptedLLM(first_passage_or_abstain), service.settings),
+        service.sessions,
+        split="dev",
+        mode=EvalMode.RETRIEVAL,
+        dataset_sha256=sha,
+        progress=lambda number, total, result, seconds: seen.append(
+            (number, total, result.case_id)
+        ),
+        done=finished,
+    )
+
+    assert [number for number, _, _ in seen] == [4, 5, 6, 7]  # finished cases are not re-run
+    assert {total for _, total, _ in seen} == {7}
+    assert [r.case_id for r in resumed.cases] == [c.case_id for c in cases]  # order kept
+    assert resumed.cases[0] is finished[cases[0].case_id]

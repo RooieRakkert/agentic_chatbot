@@ -44,7 +44,9 @@ class Settings(BaseSettings):
     llm_gguf_repo: str = "google/gemma-4-12B-it-qat-q4_0-gguf"
     llm_gguf_file: str = "gemma-4-12b-it-qat-q4_0.gguf"
     llm_models_dir: Path = Path("data/models/llm")
-    llm_base_url: str = "http://localhost:8080/v1"
+    # 127.0.0.1, not localhost: on Windows, Python tries IPv6 ::1 first and loses ~2 s per
+    # connection before falling back (the llm port is bound to IPv4 127.0.0.1 only).
+    llm_base_url: str = "http://127.0.0.1:8080/v1"
     llm_temperature: float = 0.2
     llm_max_tokens: int = 4096
     llm_thinking: bool = False  # reasoning before answering: better on hard cases, ~10x slower

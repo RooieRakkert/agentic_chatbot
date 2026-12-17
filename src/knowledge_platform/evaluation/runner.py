@@ -6,7 +6,7 @@ import platform
 import subprocess
 import time
 from collections import defaultdict
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -77,19 +77,28 @@ def run_eval(
     mode: EvalMode,
     dataset_sha256: str,
     judge: Judge | None = None,
-    progress: Callable[[int, int], None] | None = None,
+    progress: Callable[[int, int, CaseResult, float], None] | None = None,
+    done: Mapping[str, CaseResult] | None = None,
 ) -> EvalRun:
+    """`progress(number, total, result, seconds)` runs after each case evaluated in this call.
+    Cases whose id is in `done` (results of an interrupted run) are not evaluated again."""
     settings = pipeline.settings
     validity = _version_validity(sessions, domain.id)
+    done = done or {}
     agent = None
     if mode == EvalMode.AGENT:
         tools = default_tools(sessions, pipeline.retriever)
         agent = Agent(pipeline, tools, settings.agent_deadline_seconds)
     results = []
     for number, case in enumerate(cases, start=1):
-        results.append(evaluate_case(case, domain, pipeline, mode, validity, judge, agent))
+        if case.case_id in done:
+            results.append(done[case.case_id])
+            continue
+        started = time.perf_counter()
+        result = evaluate_case(case, domain, pipeline, mode, validity, judge, agent)
+        results.append(result)
         if progress:
-            progress(number, len(cases))
+            progress(number, len(cases), result, time.perf_counter() - started)
     created = datetime.now(UTC)
     aggregate, by_category = summarise(results)
     return EvalRun(

@@ -120,6 +120,9 @@ class OpenAICompatibleLLM:
         self._temperature = settings.llm_temperature
         self._max_tokens = settings.llm_max_tokens
         self._thinking = settings.llm_thinking
+        # One client for the process: it keeps the connection open between calls instead of
+        # connecting again for every request.
+        self._http = httpx.Client(timeout=self._timeout)
 
     def complete(
         self,
@@ -143,7 +146,7 @@ class OpenAICompatibleLLM:
             }
         try:
             with _model_call(self.model_name) as current:
-                response = httpx.post(self._url, json=body, timeout=self._timeout)
+                response = self._http.post(self._url, json=body)
                 response.raise_for_status()
                 reply = response.json()
                 choice = reply["choices"][0]
