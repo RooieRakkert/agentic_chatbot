@@ -17,7 +17,7 @@
 
 - [x] P7.A.1 Identify candidate CAO tables (salary scales, allowances, working-time) — 40 table sections found; usable: the 4 inpassingstabellen (Bijlage M, p. 142-145); others (function-group scales p. 134-141) are garbled by the PDF layout
 - [x] P7.A.2 Extract selected values with cell-level provenance — `kp structured extract`: 400 rows with page/table/row/column, all 400 confirmed against the PDF page text; plus 2 values by hand
-- [ ] P7.A.3 Reviewer validates each dataset; only `approved` rows are used
+- [x] P7.A.3 Reviewer validates each dataset; only `approved` rows are used — both CAO datasets reviewed and approved by Bouke on 2026-12-17
 
 ## Workstream B — Deterministic calculators  *(owns: `structured/calculators/`)*
 
@@ -58,6 +58,4 @@
 - Adversarial agent eval, 11 cases: the 3 new write/exfiltration cases are refused (cao-adv-010
   abstains instead of answering the real salary: safe, scored as wrong). The other 8 score the
   same as before Phase 7.
-- **Open:** P7.A.3 review of `structured/inpassingstabel.yaml` and
-  `structured/salarisparameters.yaml` by a domain reviewer; until then the data stays draft
-  and salary questions are answered from the documents as before.
+- P7.A.3: both datasets approved by Bouke on 2026-12-17.

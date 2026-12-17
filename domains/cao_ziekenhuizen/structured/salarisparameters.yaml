@@ -4,7 +4,8 @@ dataset: salarisparameters
 topic: salaris
 description: Losse vaste waarden uit de cao-tekst die de rekenhulpen gebruiken.
 provision_type: parameter
-review_status: draft
+review_status: approved
+reviewed_by: Bouke (2026-12-17)
 review_notes: >-
   Handmatig overgenomen uit de tekst. De noot over 36 uur staat in de PDF onder het kopje
   Salaristabellen (p. 59); bij het inlezen is die tekst onder artikel 7.6.2 lid 2 terechtgekomen,

@@ -40,7 +40,8 @@ extract:
     - 1
   - - 2
     - 3
-review_status: draft
+review_status: approved
+reviewed_by: Bouke (2026-12-17)
 rows:
 - key: '1'
   value: 2478

@@ -32,7 +32,6 @@ monthly salary at 36 hours, valid 1-2-2025, 1-8-2025, 1-2-2026 and 1-8-2026), ex
 (art. 7.4.1) and the 36-hour basis of the salary tables (p. 59; the ingested text places that
 note under art. 7.6.2 lid 2, so the source points there).
 
-Both are **drafts**: a reviewer checks them and sets `review_status: approved` and
-`reviewed_by`. The calculators `maandsalaris` and `eindejaarsuitkering` in `domain.yaml`
-work once they are approved. `maandsalaris` assumes pro rata for hours other than 36 (the CAO
+Both were reviewed and approved by Bouke on 2026-12-17. The calculators `maandsalaris` and `eindejaarsuitkering` in `domain.yaml`
+use them. `maandsalaris` assumes pro rata for hours other than 36 (the CAO
 names the factor 38/36 for 38 hours) and is limited to 1-38 hours.
