@@ -6,6 +6,7 @@ id: _fixture
 name: Community Garden Handbook (test fixture)
 language: en
 description: Tiny synthetic handbook used only by the automated tests.
+test_only: true  # not served by the API or shown in the chat
 
 scope:
   - Rules of the (fictional) Greenfield Community Garden

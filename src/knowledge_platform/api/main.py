@@ -17,9 +17,8 @@ def build() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_format)
     sessions = get_sessionmaker()
-    domains = {
-        config.id: config for config in map(load_domain, discover_domain_dirs(settings.domains_dir))
-    }
+    configs = map(load_domain, discover_domain_dirs(settings.domains_dir))
+    domains = {config.id: config for config in configs if not config.test_only}
     service = ChatService(
         sessions=sessions,
         retriever=HybridRetriever(sessions, embedders.create(settings.embedder)),

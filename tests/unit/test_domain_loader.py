@@ -147,3 +147,8 @@ def test_missing_and_malformed_files(tmp_path: Path) -> None:
         load_domain(tmp_path / "empty")
     with pytest.raises(DomainPackError, match="invalid YAML"):
         load_domain(write_pack(tmp_path, content="id: [unclosed"))
+
+
+def test_only_the_fixture_pack_is_test_only(domains_dir: Path) -> None:
+    configs = [load_domain(d) for d in discover_domain_dirs(domains_dir)]
+    assert {c.id for c in configs if c.test_only} == {"_fixture"}

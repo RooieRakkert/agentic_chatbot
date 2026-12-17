@@ -233,6 +233,9 @@ class DomainConfig(StrictModel):
     name: str
     language: str = Field(description="ISO 639-1 code, e.g. 'nl'.", min_length=2, max_length=2)
     description: str
+    test_only: bool = Field(
+        default=False, description="Pack for automated tests only: the API does not serve it."
+    )
     scope: list[str] = Field(min_length=1, description="What questions this domain answers.")
     out_of_scope: list[str] = Field(default_factory=list)
     disclaimer: str
