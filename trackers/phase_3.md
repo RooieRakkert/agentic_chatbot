@@ -10,7 +10,7 @@
 
 ## Contract step
 
-- [x] P3.0.1 `EvalCase` schema (blueprint §13.2 JSON, generic: `domain_id`, `expected_section_ids`, `expected_answer_facts`, `expected_behavior`, `tags`)
+- [x] P3.0.1 `EvalCase` schema (blueprint §13.2 JSON, generic: `domain_id`, `expected_section_ids`, `expected_answer_facts`, `expected_behavior`, `tags`). Changed: sections are readable references (`article:7.4.1/paragraph:2`) instead of database IDs, which change on every re-ingest; the domain comes from the pack folder
 - [x] P3.0.2 `EvalRun` record: git commit, dataset version, corpus release, model/prompt/config versions, per-case + aggregate results
 - [x] P3.0.3 Migration: `evaluation_cases`, `evaluation_runs` (or JSON files under `evals/reports/` — pick the simpler, ADR)
 
@@ -41,7 +41,7 @@
 - [x] P3.D.2 Records full provenance (P3.0.2)
 - [x] P3.D.3 Machine-readable JSON + human-readable Markdown report with failing cases and their evidence
 - [x] P3.D.4 Compare two runs side by side
-- [x] P3.D.5 CI: run `_fixture` eval on every PR; CAO dev-split eval on demand
+- [x] P3.D.5 CI: run `_fixture` eval on every PR; CAO dev-split eval on demand. "On demand" means locally with `kp eval`: a CAO run needs the 146-page PDF, the 1 GB embedding model and, for answers, the GPU LLM, so it is not a CI job
 
 ## Integration step
 
@@ -94,3 +94,13 @@ lookup now matches sections and takes their subtree (validation hit@8 0.82 → 0
 The locked test split (30) has had a retrieval run only, to check it loads; keep it for
 release checks. The dataset was drafted by Claude and checked against the ingested text;
 P3.A.3 (expert review) is open for Bouke.
+
+**Phase 3 audit (2026-12-17)**, every item checked against the code on commit `c6e7346`:
+- All items are built except **P3.A.3**, the expert review of the gold set, which waits for Bouke.
+- Reproducibility (acceptance criterion): two runs on the locked test split, retrieval only,
+  gave identical retrieved passages for every case and identical metrics (hit@1 0.893,
+  hit@8 0.929, MRR 0.911, nDCG@8 0.856; dataset `b3a7137aaac0`, corpus sha256 `ed9a4490ceee`).
+  These are now the test-split numbers for the Phase 2 system.
+- The CI smoke steps (`_fixture` ingest, embed, retrieval eval with the hashing embedder) were
+  run locally. This exposed a bug, now fixed: an unchanged source whose stored ingestion stats
+  came from an older report schema crashed `kp ingest`. It is now ingested again instead.

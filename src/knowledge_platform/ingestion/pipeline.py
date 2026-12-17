@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
+from pydantic import ValidationError
 from sqlalchemy.orm import Session, sessionmaker
 
 from knowledge_platform.config import Settings
@@ -100,9 +101,12 @@ def _ingest(
             )
         if existing is not None and existing.parser_version == parser.version and not force:
             previous = repo.last_successful_stats(session, version_id)
-            if previous:
-                report = IngestionReport.model_validate(previous | {"status": "unchanged"})
-                return report, version_id
+            try:
+                if previous:
+                    report = IngestionReport.model_validate(previous | {"status": "unchanged"})
+                    return report, version_id
+            except ValidationError:
+                pass  # stats stored by an older version of the report: ingest again
 
     try:
         parsed = parser.parse(data)
