@@ -8,3 +8,4 @@ repository root; on the server add `-f docker-compose.yml -f docker-compose.prod
 - [Refresh the corpus and roll back a corpus release](corpus.md)
 - [Back up and restore](backup-restore.md)
 - [Investigate a bad answer or a failed request](incident.md)
+- [Docker Desktop stops answering](docker-desktop-hang.md) (local development on Windows)

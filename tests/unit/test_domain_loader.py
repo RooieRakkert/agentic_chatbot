@@ -42,6 +42,9 @@ def write_pack(root: Path, domain_id: str = "demo", content: str | None = None) 
     return pack
 
 
+SOURCE_START = "    valid_from: 2024-01-01\n"
+
+
 def test_shipped_packs_are_valid(domains_dir: Path) -> None:
     configs = [load_domain(d) for d in discover_domain_dirs(domains_dir)]
     assert {c.id for c in configs} >= {"cao_ziekenhuizen", "_fixture"}
@@ -77,6 +80,14 @@ def test_valid_pack_loads(tmp_path: Path) -> None:
         (lambda y: y + "retrieval: {k: many}\n", "k"),
         (lambda y: y + "enabled_tools: [shell]\n", "unknown tool(s): shell"),
         (lambda y: y + "intents: [question, handoff]\n", "'handoff' needs enabled_tools"),
+        (
+            lambda y: y.replace(SOURCE_START, SOURCE_START + "    heading_patterns: {x: null}\n"),
+            "heading_patterns for unknown level(s): x",
+        ),
+        (
+            lambda y: y.replace(SOURCE_START, SOURCE_START + "    heading_patterns: {part: x}\n"),
+            "heading_patterns.part: needs a named group",
+        ),
     ],
     ids=[
         "bad-date",
@@ -92,6 +103,8 @@ def test_valid_pack_loads(tmp_path: Path) -> None:
         "bad-retrieval-value",
         "unknown-tool",
         "intent-without-tool",
+        "override-unknown-level",
+        "override-without-label",
     ],
 )
 def test_invalid_pack_gives_readable_error(

@@ -95,7 +95,7 @@ class ChatService:
             answer = result.answer
             response.intent = result.intent
             response.workflow = result.workflow
-            response.version_label = ", ".join(v.version_label for v in result.versions) or None
+            response.version_label = ", ".join(dict.fromkeys(v.version_label for v in result.versions)) or None
             trace = {
                 "standalone_question": result.standalone_question,
                 "tool_calls": [c.model_dump() for c in result.tool_calls],

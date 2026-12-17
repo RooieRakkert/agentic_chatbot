@@ -39,13 +39,15 @@ class _Heading:
     title: str | None
     depth: int
     title_on_next_line: bool
+    title_in_margin: bool
 
 
 class _HeadingMatcher:
-    def __init__(self, config: DomainConfig) -> None:
+    def __init__(self, config: DomainConfig, overrides: dict[str, str | None]) -> None:
         self._levels = [
-            (level, re.compile(level.heading_pattern), config.depth(level.name))
+            (level, re.compile(pattern), config.depth(level.name))
             for level in config.hierarchy
+            if (pattern := overrides.get(level.name, level.heading_pattern)) is not None
         ]
 
     def match(self, line: str) -> _Heading | None:
@@ -54,14 +56,26 @@ class _HeadingMatcher:
             if found:
                 title = (found.groupdict().get("title") or "").strip() or None
                 return _Heading(
-                    level.name, found["label"].strip(), title, depth, level.title_on_next_line
+                    level.name,
+                    found["label"].strip(),
+                    title,
+                    depth,
+                    level.title_on_next_line,
+                    level.title_in_margin,
                 )
         return None
 
 
-def extract_sections(blocks: list[Block], config: DomainConfig, version_id: UUID) -> list[Section]:
-    """Section tree as a flat list in document order (parents before their children)."""
-    matcher = _HeadingMatcher(config)
+def extract_sections(
+    blocks: list[Block],
+    config: DomainConfig,
+    version_id: UUID,
+    heading_patterns: dict[str, str | None] | None = None,
+) -> list[Section]:
+    """Section tree as a flat list in document order (parents before their children).
+    `heading_patterns` replaces levels' patterns for one source (SourceSpec)."""
+    matcher = _HeadingMatcher(config, heading_patterns or {})
+    has_notes = any(block.is_note for block in blocks)
     roots: list[_Node] = []
     stack: list[_Node] = []
     table_count = 0
@@ -99,11 +113,13 @@ def extract_sections(blocks: list[Block], config: DomainConfig, version_id: UUID
         pages = [block.page]
         if title is None and heading.title_on_next_line and index < len(blocks):
             following = blocks[index]
-            if not following.is_table and matcher.match(following.text) is None:
+            in_margin = heading.title_in_margin and has_notes
+            is_title = not following.is_table and matcher.match(following.text) is None
+            if is_title and (following.is_note or not in_margin):
                 title, index = following.text, index + 1
                 pages.append(following.page)
                 # A wrapped title continues on lines that start in lowercase.
-                while index < len(blocks) and _continues_title(blocks[index]):
+                while not in_margin and index < len(blocks) and _continues_title(blocks[index]):
                     title, index = f"{title} {blocks[index].text}", index + 1
         node = _Node(
             heading.level, heading.label, title, heading.depth, stack[-1] if stack else None

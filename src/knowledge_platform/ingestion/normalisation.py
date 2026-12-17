@@ -47,6 +47,7 @@ class Block:
     page: int
     text: str
     is_table: bool = False
+    is_note: bool = False  # a margin note (see ParsedElement)
 
 
 def clean_line(line: str) -> str:
@@ -65,6 +66,11 @@ def prepare_blocks(
         for element in page.elements:
             if element.kind == "table":
                 blocks.append(Block(page.number, element.text, is_table=True))
+                continue
+            if element.kind == "note":
+                cleaned = clean_line(element.text)
+                if cleaned and not any(pattern.search(cleaned) for pattern in drop):
+                    blocks.append(Block(page.number, cleaned, is_note=True))
                 continue
             for line in _dehyphenate(element.text.splitlines()):
                 cleaned = clean_line(line)

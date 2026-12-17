@@ -68,7 +68,7 @@ def test_full_run_scores_answers(service: ChatService, domains_dir: Path, tmp_pa
     assert by_id["fx-004"].metrics["temporal_correct"] == 1.0
     assert by_id["fx-001"].metrics["judged_fact_recall"] == 1.0
     assert result.aggregate["behavior_correct"] >= 6 / 7  # scripted LLM; weak hits abstain
-    assert result.config["prompt_version"] == "answer_v1"
+    assert result.config["prompt_version"] == "answer_v2"
 
     json_path, md_path = write_run(result, tmp_path)
     assert load_run(json_path) == result

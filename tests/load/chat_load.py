@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
+DOMAIN = "cao_ziekenhuizen"  # questions below are for this pack
 QUESTIONS = [
     "Hoeveel bedraagt de eindejaarsuitkering?",
     "Hoeveel roostervrije weekends heb ik recht op?",
@@ -31,7 +32,7 @@ def user(api: str, number: int, questions: int) -> list[tuple[int, float]]:
             response = client.post(
                 f"{api}/api/v1/chat",
                 json={
-                    "domain_id": "cao_ziekenhuizen",
+                    "domain_id": DOMAIN,
                     "message": QUESTIONS[(number + i) % len(QUESTIONS)],
                 },
                 headers={"X-User-Id": f"load-{number}"},

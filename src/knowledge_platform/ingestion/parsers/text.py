@@ -5,6 +5,7 @@ import re
 
 from knowledge_platform.contracts import (
     InvalidSourceError,
+    PageLayout,
     ParsedDocument,
     ParsedElement,
     ParsedPage,
@@ -20,7 +21,7 @@ class TextParser:
     name = "text"
     version = "1"
 
-    def parse(self, data: bytes) -> ParsedDocument:
+    def parse(self, data: bytes, layout: PageLayout | None = None) -> ParsedDocument:
         try:
             text = data.decode("utf-8")
         except UnicodeDecodeError as exc:

@@ -5,6 +5,8 @@ even though the content transaction rolled back. Re-running is always safe: IDs 
 deterministic and a version's content is replaced as a whole.
 """
 
+import hashlib
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -99,7 +101,8 @@ def _ingest(
                 f"source '{source.id}' changed since it was ingested (sha256 {existing.sha256} "
                 f"-> {sha}). Versions are immutable: add the new file as a new source entry."
             )
-        if existing is not None and existing.parser_version == parser.version and not force:
+        parser_version = _parser_version(parser.version, source)
+        if existing is not None and existing.parser_version == parser_version and not force:
             previous = repo.last_successful_stats(session, version_id)
             try:
                 if previous:
@@ -109,14 +112,14 @@ def _ingest(
                 pass  # stats stored by an older version of the report: ingest again
 
     try:
-        parsed = parser.parse(data)
+        parsed = parser.parse(data, source.layout)
     except InvalidSourceError:
         _quarantine(ctx.blobs, data)
         raise
     ctx.blobs.put(blob_key(sha), data)
 
     blocks = prepare_blocks(parsed, source, config.normalisation)
-    sections = extract_sections(blocks, config, version_id)
+    sections = extract_sections(blocks, config, version_id, source.heading_patterns)
     chunks = chunk_sections(sections, config)
     version = DocumentVersion(
         id=version_id,
@@ -131,7 +134,9 @@ def _ingest(
         retrieved_at=datetime.now(UTC),
     )
     with ctx.sessions.begin() as session:
-        repo.save_version(session, version, parser.version, sections, chunks)
+        repo.save_version(
+            session, version, _parser_version(parser.version, source), sections, chunks
+        )
     report = build_report(
         config=config,
         source=source,
@@ -157,3 +162,12 @@ def _write_report(report: IngestionReport, report_dir: Path) -> None:
     path = report_path(report_dir, report)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(render_markdown(report), encoding="utf-8")
+
+
+def _parser_version(version: str, source: SourceSpec) -> str:
+    """The parser's version plus the source's reading hints: changing either re-ingests."""
+    hints = source.model_dump(include={"layout", "heading_patterns"}, exclude_defaults=True)
+    if not hints:
+        return version
+    digest = hashlib.sha256(json.dumps(hints, sort_keys=True).encode()).hexdigest()[:8]
+    return f"{version}+{digest}"

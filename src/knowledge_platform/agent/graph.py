@@ -50,7 +50,7 @@ from knowledge_platform.retrieval.search import cited_references
 
 log = logging.getLogger(__name__)
 
-UNDERSTAND_PROMPT = "understand_v1"
+UNDERSTAND_PROMPT = "understand_v2"
 HISTORY_TURNS = 6  # earlier messages the understanding step sees
 MAX_LOOKUPS = 3  # sections fetched for one lookup question
 LLM_ATTEMPTS = 2
@@ -260,7 +260,7 @@ def resolve_version(state: AgentState, runtime: Context) -> dict[str, Any]:
         }
     return {
         "versions": versions,
-        "workflow": ["version:" + ",".join(v.version_label for v in versions)],
+        "workflow": ["version:" + ",".join(dict.fromkeys(v.version_label for v in versions))],
     }
 
 

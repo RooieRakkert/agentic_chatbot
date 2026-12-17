@@ -26,9 +26,10 @@ class Contract(BaseModel):
 
 
 class ParsedElement(Contract):
-    """A block of text or a table, in reading order."""
+    """A block of text, a table, or a margin note (a side heading, e.g. an article caption),
+    in reading order."""
 
-    kind: Literal["text", "table"]
+    kind: Literal["text", "table", "note"]
     text: str = Field(description="The text; for a table, a Markdown rendering of `rows`.")
     rows: list[list[str]] | None = Field(default=None, description="Table cells, header first.")
 

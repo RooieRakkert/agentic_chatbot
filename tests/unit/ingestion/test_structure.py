@@ -95,3 +95,45 @@ def test_tables_become_child_sections(fixture_domain: DomainConfig) -> None:
     assert (section.level, section.label, section.parent_id) == ("table", "1", rule.id)
     assert section.normalised_text == table
     assert rule.normalised_text == "After."
+
+
+def test_source_heading_patterns_replace_or_switch_off_levels(
+    fixture_domain: DomainConfig,
+) -> None:
+    text = "1.\nMembership\nRule A1. Joining\nAnyone may join.\nPART I - Not a heading here"
+    overrides = {"part": r"^(?P<label>\d+)\.$"}
+    sections = extract_sections(blocks(text), fixture_domain, VERSION_ID, overrides)
+    assert [(s.level, s.label) for s in sections] == [("part", "1"), ("rule", "A1")]
+    assert "PART I - Not a heading here" in sections[1].normalised_text
+
+    switched_off = extract_sections(blocks(text), fixture_domain, VERSION_ID, {"rule": None})
+    assert [s.level for s in switched_off] == ["preamble", "part"]
+
+
+def test_margin_titles_come_only_from_notes(fixture_domain: DomainConfig) -> None:
+    config = fixture_domain.model_copy(
+        update={
+            "hierarchy": [
+                fixture_domain.hierarchy[0],
+                fixture_domain.hierarchy[1].model_copy(
+                    update={
+                        "heading_pattern": r"^(?P<label>\d+\.\d+)$",
+                        "title_on_next_line": True,
+                        "title_in_margin": True,
+                    }
+                ),
+            ]
+        }
+    )
+    items = [
+        Block(1, "1.1", is_note=True),
+        Block(1, "Joining", is_note=True),
+        Block(1, "anyone may join."),
+        Block(1, "1.2", is_note=True),
+        Block(1, "members pay a fee"),  # no caption: body text, not a title
+    ]
+    sections = extract_sections(items, config, VERSION_ID)
+    assert [(s.label, s.title, s.normalised_text) for s in sections] == [
+        ("1.1", "Joining", "anyone may join."),
+        ("1.2", None, "members pay a fee"),
+    ]

@@ -49,6 +49,11 @@ class HierarchyLevel(StrictModel):
         default=False,
         description="If the heading line has no title, use the next line as the title.",
     )
+    title_in_margin: bool = Field(
+        default=False,
+        description="For sources read with margin notes: the title is the note beside the "
+        "heading (a caption), never the body text after it. A heading without one has no title.",
+    )
     depth: int | None = Field(
         default=None,
         ge=0,
@@ -87,6 +92,18 @@ class PageRange(StrictModel):
         return self
 
 
+class PageLayout(StrictModel):
+    """How to read pages whose margin holds side headings next to the body text (common in
+    codes and statutes: a caption and the article number left of the article)."""
+
+    margin_notes_before_x: float = Field(
+        gt=0,
+        description="Text starting left of this x position (PDF points) that does not run "
+        "into the body column is a margin note. Each note is read as one line, before the "
+        "body text at the same height; the note nearest the body comes first.",
+    )
+
+
 class SourceSpec(StrictModel):
     """One version of one source document in the domain's manifest.
 
@@ -123,6 +140,15 @@ class SourceSpec(StrictModel):
         default=None, description="Last day the version applies (inclusive). None = open-ended."
     )
     licence_note: str = ""
+    layout: PageLayout | None = Field(
+        default=None, description="Page layout hints for the parser (None = plain reading)."
+    )
+    heading_patterns: dict[str, str | None] = Field(
+        default_factory=dict,
+        description="Per hierarchy level, a heading pattern used for this source instead of "
+        "the level's own; null switches the level off. For a file with a different numbering "
+        "scheme than the rest of the domain.",
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -132,6 +158,9 @@ class SourceSpec(StrictModel):
             raise ValueError("needs `path` (a file in the pack) or `download_url`")
         if self.download_url is not None and self.download_url.host != self.url.host:
             raise ValueError("download_url must be on the same host as url")
+        for level, pattern in self.heading_patterns.items():
+            if pattern is not None and "label" not in _check_regex(pattern).groupindex:
+                raise ValueError(f"heading_patterns.{level}: needs a named group `(?P<label>...)`")
         return self
 
     def is_skipped(self, page: int) -> bool:
@@ -254,6 +283,13 @@ class DomainConfig(StrictModel):
         reserved = sorted(RESERVED_LEVELS & set(level_names))
         if reserved:
             raise ValueError(f"level name(s) reserved by the core: {', '.join(reserved)}")
+        for source in self.sources:
+            unknown = sorted(set(source.heading_patterns) - set(level_names))
+            if unknown:
+                raise ValueError(
+                    f"source '{source.id}': heading_patterns for unknown level(s): "
+                    + ", ".join(unknown)
+                )
         for reference in self.references:
             if reference.level not in level_names:
                 raise ValueError(f"references: level '{reference.level}' is not a hierarchy level")

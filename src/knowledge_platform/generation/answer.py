@@ -27,7 +27,7 @@ from knowledge_platform.generation.context import EvidencePackage
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "answer_v1"
+PROMPT_VERSION = "answer_v2"
 SUPPORTING_TEXT_CHARS = 400
 LABEL = re.compile(r"\bE\d+\b")
 # "[E1]", and also what smaller models write: "[E1, E2]", "[E1, section 7.4.1 part 1]".

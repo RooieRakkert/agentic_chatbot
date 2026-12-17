@@ -83,6 +83,7 @@ class DocumentVersion(Base):
     __tablename__ = "document_versions"
     __table_args__ = (
         UniqueConstraint("document_id", "source_id"),
+        UniqueConstraint("document_id", "sha256", name="uq_document_versions_document_sha256"),
         CheckConstraint("valid_until IS NULL OR valid_until >= valid_from", name="valid_period"),
         CheckConstraint(
             "review_status IN ('pending', 'approved', 'rejected')", name="review_status"
@@ -98,7 +99,7 @@ class DocumentVersion(Base):
     valid_from: Mapped[date] = mapped_column(Date)
     valid_until: Mapped[date | None] = mapped_column(Date)
     source_url: Mapped[str] = mapped_column(Text)
-    sha256: Mapped[str] = mapped_column(String(64), unique=True)
+    sha256: Mapped[str] = mapped_column(String(64))  # unique per document, see __table_args__
     blob_key: Mapped[str] = mapped_column(Text)
     retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     parser_version: Mapped[str | None] = mapped_column(Text)

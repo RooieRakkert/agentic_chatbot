@@ -12,7 +12,7 @@ from uuid import UUID
 from knowledge_platform.contracts.agent import VersionInfo
 from knowledge_platform.contracts.chat import SectionView
 from knowledge_platform.contracts.documents import Evidence, ParsedDocument
-from knowledge_platform.contracts.domain import DomainConfig
+from knowledge_platform.contracts.domain import DomainConfig, PageLayout
 from knowledge_platform.contracts.retrieval import RetrievalConfig
 
 
@@ -29,7 +29,9 @@ class DocumentParser(Protocol):
     name: str
     version: str
 
-    def parse(self, data: bytes) -> ParsedDocument: ...
+    def parse(self, data: bytes, layout: PageLayout | None = None) -> ParsedDocument:
+        """`layout` describes the page layout where the domain pack knows it."""
+        ...
 
 
 class Embedder(Protocol):
