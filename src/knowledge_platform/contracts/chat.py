@@ -45,7 +45,7 @@ class Citation(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     evidence_id: UUID
-    document_version_id: UUID
+    document_version_id: UUID | None = None  # None in answers stored before 2026-12-17
     document_title: str
     version_label: str
     section_path: list[SectionRef]

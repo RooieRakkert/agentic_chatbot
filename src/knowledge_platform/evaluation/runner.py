@@ -197,7 +197,7 @@ def _answer_scores(
             case.expected_answer_facts, answer.answer or ""
         )
     on = case.question_date or date.today()
-    cited_versions = [c.document_version_id for c in answer.citations]
+    cited_versions = [c.document_version_id for c in answer.citations if c.document_version_id]
     if cited_versions:
         scores["temporal_correct"] = float(
             all(_valid(validity[v], on) for v in cited_versions if v in validity)
