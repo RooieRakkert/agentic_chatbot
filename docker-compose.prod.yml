@@ -1,0 +1,44 @@
+# Production overlay (ADR-016, P6.D.3/D.4): only the TLS proxy is published; everything else is
+# reachable on the internal network only. Real sign-in is on.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
+# Needs in .env: KP_DB_PASSWORD, KP_SITE_ADDRESS, KP_OIDC_ISSUER, KP_OIDC_AUDIENCE, KP_OIDC_JWKS_URL.
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${KP_DB_PASSWORD:?set KP_DB_PASSWORD in .env}
+    restart: unless-stopped
+
+  llm:
+    ports: !reset []
+    restart: unless-stopped
+
+  api:
+    ports: !reset []
+    environment:
+      KP_DATABASE_URL: postgresql+psycopg://kp:${KP_DB_PASSWORD}@postgres:5432/knowledge_platform
+      KP_AUTH_MODE: ${KP_AUTH_MODE:-oidc}
+    restart: unless-stopped
+
+  frontend:
+    ports: !reset []
+    restart: unless-stopped
+
+  proxy:
+    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 # 2.11.9-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      KP_SITE_ADDRESS: ${KP_SITE_ADDRESS:-localhost}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    mem_limit: 256m
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  caddy-data:

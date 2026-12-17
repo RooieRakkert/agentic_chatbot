@@ -1,7 +1,5 @@
 """Wire the real dependencies from settings. Used as a uvicorn factory."""
 
-import logging
-
 from fastapi import FastAPI
 
 from knowledge_platform.api.app import create_app
@@ -11,12 +9,13 @@ from knowledge_platform.db.session import get_sessionmaker
 from knowledge_platform.domains import discover_domain_dirs, load_domain
 from knowledge_platform.embedding import embedders
 from knowledge_platform.generation.llm import llms
+from knowledge_platform.observability.logging import configure_logging
 from knowledge_platform.retrieval import HybridRetriever
 
 
 def build() -> FastAPI:
     settings = get_settings()
-    logging.basicConfig(level=settings.log_level)
+    configure_logging(settings.log_level, settings.log_format)
     sessions = get_sessionmaker()
     domains = {
         config.id: config for config in map(load_domain, discover_domain_dirs(settings.domains_dir))

@@ -17,3 +17,4 @@ decision; supersede rather than rewrite an accepted ADR.
 | [013](013-streamlit-ui.md) | Streamlit for the first chat UI | Accepted |
 | [014](014-pdf-parser.md) | PyMuPDF as the default PDF parser | Accepted |
 | [015](015-evaluation-results-as-files.md) | Evaluation datasets and results as files | Accepted |
+| [016](016-auth-and-limits.md) | OIDC bearer tokens, in-process limits | Accepted |

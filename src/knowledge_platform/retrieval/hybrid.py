@@ -24,9 +24,9 @@ from knowledge_platform.db import models
 from knowledge_platform.retrieval.bm25 import Bm25Indexes
 from knowledge_platform.retrieval.common import (
     DESCENDANTS_SQL,
+    answerable,
     evidence_rows,
     section_paths,
-    valid_on,
 )
 from knowledge_platform.retrieval.fusion import reciprocal_rank_fusion
 from knowledge_platform.retrieval.query import expand_query
@@ -193,7 +193,7 @@ class HybridRetriever:
                 .join(
                     models.DocumentVersion, models.DocumentVersion.document_id == models.Document.id
                 )
-                .where(models.Document.domain_id == domain.id, valid_on(on_date))
+                .where(models.Document.domain_id == domain.id, answerable(domain.id, on_date))
                 .order_by(models.Document.title)
             ).all()
         return [

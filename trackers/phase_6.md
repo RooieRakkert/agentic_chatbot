@@ -10,51 +10,60 @@
 
 ## Workstream A — CI/CD  *(owns: `.github/`, `Dockerfile`)*  — can start after Phase 2
 
-- [ ] P6.A.1 PR pipeline: lint, typecheck, unit, integration (service containers), dependency scan
-- [ ] P6.A.2 Docker image build + container scan; immutable tags
-- [ ] P6.A.3 Release pipeline: migrate → deploy → smoke tests → locked eval → promote
+- [x] P6.A.1 PR pipeline: lint, typecheck, unit, integration (service containers), dependency scan — lint, mypy, domain validation, unit + integration on a Postgres service container, pip-audit
+- [x] P6.A.2 Docker image build + container scan; immutable tags — image built per commit (sha tag) and scanned with Trivy (fixable criticals fail)
+- [ ] P6.A.3 Release pipeline: migrate → deploy → smoke tests → locked eval → promote — manual for now: `docs/runbooks/deploy.md`
 - [ ] P6.A.4 Release gates from blueprint §13.6 wired to eval reports
 
 ## Workstream B — Identity & security  *(owns: `api/auth/`, `security/`)*
 
-- [ ] P6.B.1 Real authentication (OIDC or simple session auth — ADR); replaces dev stub behind the same `get_identity`
-- [ ] P6.B.2 employee / hr / admin role checks on API and tools; admin endpoints separated
-- [ ] P6.B.3 Rate limits + request-size limits (decide if Redis is needed now)
-- [ ] P6.B.4 PII minimisation, log redaction, retention settings
-- [ ] P6.B.5 Security test suite: auth bypass, role escalation, prompt injection (direct + via documents), cross-user conversation access, oversized input
-- [ ] P6.B.6 `docs/threat-model.md`
+- [x] P6.B.1 Real authentication (OIDC or simple session auth — ADR); replaces dev stub behind the same `get_identity` — ADR-016: OIDC bearer tokens (JWKS), dev headers only in `KP_AUTH_MODE=dev`; the UI forwards a sign-in proxy's token. Open: which sign-in proxy, depends on the identity provider
+- [x] P6.B.2 employee / hr / admin role checks on API and tools; admin endpoints separated — user / curator (= HR) / admin from a token claim via `KP_OIDC_ROLE_MAP`; `/api/v1/admin/*`; tool roles from Phase 5
+- [x] P6.B.3 Rate limits + request-size limits (decide if Redis is needed now) — in-process (ADR-016: no Redis with one API process): per-user rate limit, body limit, bounded concurrency
+- [x] P6.B.4 PII minimisation, log redaction, retention settings — message text never logged, redaction filter, `KP_RETENTION_DAYS` + `kp purge`
+- [x] P6.B.5 Security test suite: auth bypass, role escalation, prompt injection (direct + via documents), cross-user conversation access, oversized input — `tests/integration/test_security.py` (16 tests) + adversarial eval split
+- [x] P6.B.6 `docs/threat-model.md`
 
 ## Workstream C — Observability  *(owns: `observability/`, `infra/`, `docker-compose.observability.yml`)*  — logging can start after Phase 2
 
-- [ ] P6.C.1 Structured JSON logging with request/trace IDs
+- [x] P6.C.1 Structured JSON logging with request/trace IDs — JSON lines with request id (`KP_LOG_FORMAT=json` in Docker)
 - [ ] P6.C.2 Langfuse: agent traces, prompt versions, token cost, eval scores
 - [ ] P6.C.3 OpenTelemetry spans per blueprint §17.1 (avoid duplicating Langfuse)
-- [ ] P6.C.4 Prometheus metrics + Grafana dashboards (app, agent, retrieval, cost, ingestion)
+- [ ] P6.C.4 Prometheus metrics + Grafana dashboards (app, agent, retrieval, cost, ingestion) — partly: Prometheus metrics labelled by domain on `/metrics`; no Prometheus/Grafana containers or dashboards yet
 - [ ] P6.C.5 Actionable alerts with runbook links
 
 ## Workstream D — Infrastructure  *(owns: `docker-compose*.yml`, `infra/`, `workers/`)*
 
 - [ ] P6.D.1 `MinioBlobStore` implementation; migrate blobs; local store kept for tests
-- [ ] P6.D.2 Background ingestion/eval worker (Redis + one queue lib — ADR) only if long jobs block the API
-- [ ] P6.D.3 Pinned images, non-root, resource limits, internal network, no public DB/Redis/MinIO ports
-- [ ] P6.D.4 Caddy/Traefik TLS reverse proxy
-- [ ] P6.D.5 Corpus release publish/rollback command (blueprint §20.3)
-- [ ] P6.D.6 Backups for Postgres + blobs; **restore test** documented
+- [ ] P6.D.2 Background ingestion/eval worker (Redis + one queue lib — ADR) only if long jobs block the API — not needed so far: ingestion and evaluation run as CLI jobs, not in the API
+- [x] P6.D.3 Pinned images, non-root, resource limits, internal network, no public DB/Redis/MinIO ports — images pinned, non-root, memory limits, ports on 127.0.0.1 locally; the production overlay publishes only the proxy
+- [x] P6.D.4 Caddy/Traefik TLS reverse proxy — Caddy in `docker-compose.prod.yml` (config validated; not run as a full stack yet)
+- [x] P6.D.5 Corpus release publish/rollback command (blueprint §20.3) — `kp release create/publish/rollback/list`; retrieval answers only from the published release
+- [x] P6.D.6 Backups for Postgres + blobs; **restore test** documented — `scripts/backup.py --verify`: restore check on 2026-12-17 passed (11 tables, identical counts)
 
 ## Workstream E — Resilience & runbooks  *(owns: `tests/load/`, `docs/runbooks/`)*
 
-- [ ] P6.E.1 Load test: concurrent chat; bounded concurrency with controlled 429/503
-- [ ] P6.E.2 Failure tests: LLM timeout, embedding slowdown, Redis/DB outage, worker crash, API restart mid-conversation
-- [ ] P6.E.3 Runbooks: deploy, rollback, corpus refresh, incident investigation from a trace
-- [ ] P6.E.4 Admin UI page: ingestion runs, corpus releases, eval comparisons, review queue (Streamlit, admin role only)
+- [ ] P6.E.1 Load test: concurrent chat; bounded concurrency with controlled 429/503 — script `tests/load/chat_load.py` ready; overload behaviour covered by `test_overload_is_a_controlled_503`; measurement against the stack still to run
+- [ ] P6.E.2 Failure tests: LLM timeout, embedding slowdown, Redis/DB outage, worker crash, API restart mid-conversation — partly: LLM outage (503) and overload tests; DB outage / restart mid-conversation not yet
+- [x] P6.E.3 Runbooks: deploy, rollback, corpus refresh, incident investigation from a trace — `docs/runbooks/`
+- [x] P6.E.4 Admin UI page: ingestion runs, corpus releases, eval comparisons, review queue (Streamlit, admin role only) — `frontend/pages/admin.py`: hand-off queue, ingestion runs
 
 ---
 
 ## Acceptance criteria
 
-- [ ] Security test suite passes
-- [ ] No internal data service is publicly exposed
-- [ ] A backup has been restored in a documented test
+- [x] Security test suite passes
+- [x] No internal data service is publicly exposed
+- [x] A backup has been restored in a documented test
 - [ ] Latency and error behaviour measured under load
-- [ ] An operator can diagnose a failed request from its trace
+- [x] An operator can diagnose a failed request from its trace
 - [ ] **Extensibility checkpoint** ticked
+
+---
+
+## Notes (2026-12-17)
+
+First part done: sign-in, roles, limits, security tests, logs and metrics, releases, backups,
+production overlay, runbooks. Still open: Langfuse traces and OpenTelemetry (C.2/C.3),
+Prometheus + Grafana containers with dashboards and alerts (C.4/C.5), MinIO (D.1), the
+automated release pipeline (A.3/A.4), the load measurement and remaining failure tests.

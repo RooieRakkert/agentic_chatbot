@@ -5,7 +5,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, and_, null, or_, select, text
+from sqlalchemy import ColumnElement, Select, and_, exists, null, or_, select, text
 from sqlalchemy.orm import Session
 
 from knowledge_platform.contracts import ChunkRole, DomainConfig, SectionRef
@@ -43,16 +43,26 @@ def searchable_chunks(domain_id: str, on_date: date) -> Select[UUID]:
         .where(
             models.Chunk.domain_id == domain_id,
             models.Chunk.role == ChunkRole.CHILD,
-            valid_on(on_date),
+            answerable(domain_id, on_date),
         )
     )
 
 
-def valid_on(on_date: date) -> ColumnElement[bool]:
+def answerable(domain_id: str, on_date: date) -> ColumnElement[bool]:
+    """Document versions that may answer: valid on `on_date` and, once the domain has a
+    published corpus release (blueprint §20.3), part of that release."""
     version = models.DocumentVersion
+    release = models.CorpusRelease
+    published = and_(release.domain_id == domain_id, release.status == "published")
+    in_release = (
+        select(models.corpus_release_versions.c.document_version_id)
+        .join(release, release.id == models.corpus_release_versions.c.corpus_release_id)
+        .where(published)
+    )
     return and_(
         version.valid_from <= on_date,
         or_(version.valid_until.is_(None), version.valid_until >= on_date),
+        or_(~exists().where(published), version.id.in_(in_release)),
     )
 
 

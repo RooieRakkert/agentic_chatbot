@@ -1,0 +1,27 @@
+# TLS reverse proxy (P6.D.4). The only published service in docker-compose.prod.yml.
+# KP_SITE_ADDRESS is the public host name: Caddy gets a Let's Encrypt certificate for it, or
+# an internal (self-signed) one for "localhost".
+{$KP_SITE_ADDRESS:localhost} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	request_body {
+		max_size 1MB
+	}
+	# Internal only: metrics and API docs are not for the internet.
+	@internal path /metrics /docs /openapi.json /redoc
+	respond @internal 404
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle /health/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy frontend:8501
+	}
+}

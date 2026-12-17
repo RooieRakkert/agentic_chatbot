@@ -1,4 +1,5 @@
-# Local stack: Postgres + pgvector, the API and the chat UI (YAGNI: MinIO/Redis come in Phase 6).
+# Local stack: Postgres + pgvector, the local LLM, the API and the chat UI. Ports are bound to
+# this machine only; docker-compose.prod.yml puts a TLS proxy in front and publishes nothing else.
 # `docker compose up -d --wait postgres` starts only the database (for local development);
 # `docker compose up -d --build` starts everything: UI on http://localhost:8501.
 # Data survives in volumes. Secrets (KP_ANTHROPIC_API_KEY) come from your .env file.
@@ -12,9 +13,10 @@ services:
       POSTGRES_PASSWORD: kp # local development only; never reuse outside your machine
       POSTGRES_DB: knowledge_platform
     ports:
-      - "${KP_DB_PORT:-5432}:5432"
+      - "127.0.0.1:${KP_DB_PORT:-5432}:5432" # this machine only
     volumes:
       - pgdata:/var/lib/postgresql/data
+    mem_limit: 2g
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U kp -d knowledge_platform"]
       interval: 2s
@@ -31,7 +33,7 @@ services:
       --alias ${KP_LLM_MODEL:-gemma-4-12b-it-qat-q4_0}
       --n-gpu-layers 99 --ctx-size 16384 --jinja --parallel 1
     ports:
-      - "${KP_LLM_PORT:-8080}:8080"
+      - "127.0.0.1:${KP_LLM_PORT:-8080}:8080"
     volumes:
       - ${KP_LLM_MODELS_DIR:-./data/models/llm}:/models:ro
     deploy:
@@ -56,11 +58,13 @@ services:
     environment:
       KP_DATABASE_URL: postgresql+psycopg://kp:kp@postgres:5432/knowledge_platform
       KP_LLM_BASE_URL: http://llm:8080/v1
+      KP_LOG_FORMAT: json
     ports:
-      - "${KP_API_PORT:-8000}:8000"
+      - "127.0.0.1:${KP_API_PORT:-8000}:8000"
     volumes:
       - models:/cache # downloaded embedding model
       - appdata:/app/data # source blobs and ingestion reports
+    mem_limit: 6g # embedding model (+ optional reranker) in memory
     depends_on:
       postgres:
         condition: service_healthy
@@ -77,8 +81,9 @@ services:
     command: streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8501
     environment:
       KP_API_URL: http://api:8000
+    mem_limit: 1g
     ports:
-      - "${KP_UI_PORT:-8501}:8501"
+      - "127.0.0.1:${KP_UI_PORT:-8501}:8501"
     depends_on:
       api:
         condition: service_healthy

@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from knowledge_platform.contracts.identity import Role
 from knowledge_platform.contracts.retrieval import RetrievalConfig
 
 
@@ -64,6 +65,27 @@ class Settings(BaseSettings):
     # Chat UI -> API
     api_url: str = "http://localhost:8000"
     log_level: str = "INFO"
+    log_format: Literal["json", "text"] = "text"  # json in Docker: one object per line
+
+    # Sign-in (ADR-016). dev trusts X-User-Id/X-User-Role headers: local development only.
+    auth_mode: Literal["dev", "oidc"] = "dev"
+    oidc_issuer: str | None = None
+    oidc_audience: str | None = None
+    oidc_jwks_url: str | None = None
+    oidc_role_claim: str = "roles"
+    oidc_role_map: dict[str, Role] = Field(
+        default_factory=lambda: {"curator": Role.CURATOR, "admin": Role.ADMIN},
+        description='Identity-provider role name -> our role, e.g. {"hr": "curator"}.',
+    )
+
+    # Abuse and overload protection (one API process; ADR-016)
+    rate_limit_per_minute: int = 20  # chat requests per user
+    max_concurrent_chats: int = 4  # more wait, then get 503
+    chat_queue_seconds: float = 30.0
+    max_request_bytes: int = 64 * 1024
+
+    # Retention: `kp purge` deletes conversations and review requests older than this
+    retention_days: int = 90
 
 
 @lru_cache

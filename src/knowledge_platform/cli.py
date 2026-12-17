@@ -1,7 +1,7 @@
 """The `kp` command line. Run `kp --help`."""
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -213,3 +213,88 @@ def eval_compare(
 
 if __name__ == "__main__":
     app()
+
+
+@app.command()
+def purge(
+    older_than_days: Annotated[
+        int | None, typer.Option(help="Default: KP_RETENTION_DAYS.", min=1)
+    ] = None,
+) -> None:
+    """Delete conversations and review requests past the retention period."""
+    from knowledge_platform.chat.retention import purge as purge_old
+    from knowledge_platform.db.session import get_sessionmaker
+
+    days = older_than_days or get_settings().retention_days
+    deleted = purge_old(get_sessionmaker(), days)
+    typer.echo(
+        f"PURGED  {deleted['conversations']} conversation(s), "
+        f"{deleted['review_requests']} review request(s) older than {days} days"
+    )
+
+
+release_app = typer.Typer(help="Corpus releases: what a domain answers from (blueprint §20.3).")
+app.add_typer(release_app, name="release")
+
+
+@release_app.command("create")
+def release_create(
+    domain: Annotated[str, typer.Option(help="Domain id.")],
+    label: Annotated[str, typer.Option(help="Release label, e.g. 2026-12-17.")],
+    notes: Annotated[str, typer.Option(help="Reviewer, eval report, reason.")] = "",
+) -> None:
+    """Draft a release of the domain's current document versions."""
+    from knowledge_platform import releases
+    from knowledge_platform.db.session import get_sessionmaker
+
+    try:
+        info = releases.create(
+            get_sessionmaker(),
+            domain,
+            label,
+            embedding_model=get_settings().embedding_model,
+            notes=notes,
+        )
+    except releases.ReleaseError as exc:
+        typer.echo(f"FAILED  {exc}", err=True)
+        raise typer.Exit(1) from None
+    count = len(info.manifest["versions"])
+    typer.echo(f"DRAFTED  {domain} release {label} ({count} document version(s))")
+
+
+@release_app.command("publish")
+def release_publish(
+    domain: Annotated[str, typer.Option(help="Domain id.")],
+    label: Annotated[str, typer.Option(help="Release label.")],
+) -> None:
+    """Answer from this release from now on (the previous one is retired)."""
+    _release_action(lambda r, s: r.publish(s, domain, label), "PUBLISHED")
+
+
+@release_app.command("rollback")
+def release_rollback(domain: Annotated[str, typer.Option(help="Domain id.")]) -> None:
+    """Re-publish the previously published release."""
+    _release_action(lambda r, s: r.rollback(s, domain), "ROLLED BACK TO")
+
+
+@release_app.command("list")
+def release_list(domain: Annotated[str, typer.Option(help="Domain id.")]) -> None:
+    from knowledge_platform import releases
+    from knowledge_platform.db.session import get_sessionmaker
+
+    for info in releases.list_releases(get_sessionmaker(), domain):
+        labels = ", ".join(v["version_label"] for v in info.manifest.get("versions", []))
+        published = f", published {info.published_at:%Y-%m-%d %H:%M}" if info.published_at else ""
+        typer.echo(f"{info.status:<10} {info.label}  [{labels}]{published}")
+
+
+def _release_action(action: Any, verb: str) -> None:
+    from knowledge_platform import releases
+    from knowledge_platform.db.session import get_sessionmaker
+
+    try:
+        info = action(releases, get_sessionmaker())
+    except releases.ReleaseError as exc:
+        typer.echo(f"FAILED  {exc}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"{verb}  {info.label}")

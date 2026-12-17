@@ -5,16 +5,20 @@ Every error has the same body, with a stable machine-readable code:
 """
 
 import logging
+import threading
 import uuid
 from collections.abc import Awaitable, Callable
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel
 from sqlalchemy import text
 
+from knowledge_platform.api.auth import RANK, Authenticator, AuthError, authenticator_from
+from knowledge_platform.api.limits import RateLimiter
 from knowledge_platform.chat import ChatService, NotFoundError
 from knowledge_platform.contracts import (
     ChatRequest,
@@ -27,6 +31,13 @@ from knowledge_platform.contracts import (
     Role,
     SectionView,
 )
+from knowledge_platform.contracts.admin import IngestionRunView, ReviewRequestView
+from knowledge_platform.observability.logging import request_id as log_request_id
+from knowledge_platform.observability.metrics import (
+    CHAT_REJECTED,
+    CHATS_IN_FLIGHT,
+    LLM_ERRORS,
+)
 
 log = logging.getLogger(__name__)
 
@@ -36,9 +47,22 @@ REQUEST_ID_HEADER = "X-Request-ID"
 class ErrorCode:
     INVALID_REQUEST = "invalid_request"
     UNAUTHENTICATED = "unauthenticated"
+    FORBIDDEN = "forbidden"
     NOT_FOUND = "not_found"
+    TOO_LARGE = "too_large"
+    RATE_LIMITED = "rate_limited"
+    BUSY = "busy"
     LLM_UNAVAILABLE = "llm_unavailable"
     INTERNAL = "internal_error"
+
+
+HTTP_CODES = {
+    401: ErrorCode.UNAUTHENTICATED,
+    403: ErrorCode.FORBIDDEN,
+    413: ErrorCode.TOO_LARGE,
+    429: ErrorCode.RATE_LIMITED,
+    503: ErrorCode.BUSY,
+}
 
 
 class Health(BaseModel):
@@ -47,30 +71,35 @@ class Health(BaseModel):
     llm: str | None = None
 
 
-def get_identity(
-    x_user_id: Annotated[str | None, Header()] = None,
-    x_user_role: Annotated[str | None, Header()] = None,
-) -> Identity:
-    """Development stub (ADR pending, Phase 6 brings real auth): identity from headers.
-
-    The role is only ever read here, never from the request body or the prompt.
-    """
-    if not x_user_id:
-        raise HTTPException(401, "missing X-User-Id header")
-    try:
-        return Identity(user_id=x_user_id, role=Role(x_user_role or Role.USER))
-    except ValueError:
-        raise HTTPException(401, "invalid identity headers") from None
-
-
-def create_app(service: ChatService) -> FastAPI:
-    app = FastAPI(title="Knowledge platform API", version="0.3.0")
+def create_app(service: ChatService, authenticator: Authenticator | None = None) -> FastAPI:
+    settings = service.settings
+    app = FastAPI(title="Knowledge platform API", version="0.4.0")
+    auth = authenticator or authenticator_from(settings)
+    limiter = RateLimiter(settings.rate_limit_per_minute)
+    chat_slots = threading.BoundedSemaphore(settings.max_concurrent_chats)
 
     def get_service() -> ChatService:
         return service
 
+    def get_identity(request: Request) -> Identity:
+        """The only place identity and role come from (ADR-016)."""
+        try:
+            return auth.identify(request.headers)
+        except AuthError as exc:
+            raise HTTPException(401, str(exc)) from None
+
+    def require(role: Role) -> Callable[[Identity], Identity]:
+        def check(identity: Annotated[Identity, Depends(get_identity)]) -> Identity:
+            if RANK[identity.role] < RANK[role]:
+                raise HTTPException(403, f"needs role '{role}'")
+            return identity
+
+        return check
+
     Service = Annotated[ChatService, Depends(get_service)]
     CurrentIdentity = Annotated[Identity, Depends(get_identity)]
+    Curator = Annotated[Identity, Depends(require(Role.CURATOR))]
+    Admin = Annotated[Identity, Depends(require(Role.ADMIN))]
 
     @app.middleware("http")
     async def request_id(
@@ -80,13 +109,24 @@ def create_app(service: ChatService) -> FastAPI:
             request.state.request_id = uuid.UUID(request.headers.get(REQUEST_ID_HEADER, ""))
         except ValueError:
             request.state.request_id = uuid.uuid4()
-        try:
-            response = await call_next(request)
-        except Exception:
-            log.exception("unhandled error (request %s)", request.state.request_id)
-            response = _error(request, 500, ErrorCode.INTERNAL, "internal error")
+        log_request_id.set(str(request.state.request_id))
+        size = request.headers.get("content-length")
+        response: Response
+        if size and (not size.isdigit() or int(size) > settings.max_request_bytes):
+            response = _error(request, 413, ErrorCode.TOO_LARGE, "request body too large")
+        else:
+            response = await _call(request, call_next)
         response.headers[REQUEST_ID_HEADER] = str(request.state.request_id)
         return response
+
+    async def _call(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        try:
+            return await call_next(request)
+        except Exception:
+            log.exception("unhandled error (request %s)", request.state.request_id)
+            return _error(request, 500, ErrorCode.INTERNAL, "internal error")
 
     @app.exception_handler(NotFoundError)
     async def not_found(request: Request, exc: NotFoundError) -> JSONResponse:
@@ -94,6 +134,7 @@ def create_app(service: ChatService) -> FastAPI:
 
     @app.exception_handler(LLMError)
     async def llm_down(request: Request, exc: LLMError) -> JSONResponse:
+        LLM_ERRORS.inc()
         log.warning("LLM error (request %s): %s", request.state.request_id, exc)
         return _error(request, 503, ErrorCode.LLM_UNAVAILABLE, "The answer service is unavailable.")
 
@@ -106,7 +147,7 @@ def create_app(service: ChatService) -> FastAPI:
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
-        code = ErrorCode.UNAUTHENTICATED if exc.status_code == 401 else ErrorCode.INVALID_REQUEST
+        code = HTTP_CODES.get(exc.status_code, ErrorCode.INVALID_REQUEST)
         return _error(request, exc.status_code, code, str(exc.detail))
 
     @app.get("/health/live")
@@ -133,11 +174,25 @@ def create_app(service: ChatService) -> FastAPI:
     def domains(service: Service, _: CurrentIdentity) -> list[DomainInfo]:
         return service.domain_infos()
 
+    @app.get("/metrics", include_in_schema=False)
+    def metrics() -> Response:
+        return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
     @app.post("/api/v1/chat")
     def chat(
         body: ChatRequest, request: Request, service: Service, identity: CurrentIdentity
     ) -> ChatResponse:
-        return service.chat(body, identity, request.state.request_id)
+        if not limiter.allow(identity.user_id):
+            CHAT_REJECTED.labels("rate_limit").inc()
+            raise HTTPException(429, "too many questions; wait a minute")
+        if not chat_slots.acquire(timeout=settings.chat_queue_seconds):
+            CHAT_REJECTED.labels("busy").inc()
+            raise HTTPException(503, "the assistant is busy; try again shortly")
+        try:
+            with CHATS_IN_FLIGHT.track_inprogress():
+                return service.chat(body, identity, request.state.request_id)
+        finally:
+            chat_slots.release()
 
     @app.get("/api/v1/conversations/{conversation_id}")
     def conversation(
@@ -154,6 +209,22 @@ def create_app(service: ChatService) -> FastAPI:
     @app.post("/api/v1/feedback", status_code=204)
     def feedback(body: FeedbackRequest, service: Service, identity: CurrentIdentity) -> None:
         service.feedback(body, identity)
+
+    # --- admin: separate prefix, role checked on every route ----------------------------
+
+    @app.get("/api/v1/admin/review-requests")
+    def review_requests(
+        service: Service, _: Curator, status: Literal["open", "closed"] = "open"
+    ) -> list[ReviewRequestView]:
+        return service.review_requests(status)
+
+    @app.post("/api/v1/admin/review-requests/{request_id}/close", status_code=204)
+    def close_review_request(request_id: uuid.UUID, service: Service, _: Curator) -> None:
+        service.close_review_request(request_id)
+
+    @app.get("/api/v1/admin/ingestion-runs")
+    def ingestion_runs(service: Service, _: Admin) -> list[IngestionRunView]:
+        return service.ingestion_runs()
 
     return app
 

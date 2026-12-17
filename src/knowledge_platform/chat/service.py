@@ -4,6 +4,7 @@ Transport-agnostic: the API wraps this, tests call it directly.
 """
 
 import logging
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import date
@@ -35,9 +36,16 @@ from knowledge_platform.contracts import (
     Role,
     SectionView,
 )
+from knowledge_platform.contracts.admin import IngestionRunView, ReviewRequestView
 from knowledge_platform.db import models
 from knowledge_platform.generation.answer import PROMPT_VERSION, Answer
 from knowledge_platform.generation.pipeline import AnswerPipeline
+from knowledge_platform.observability.metrics import (
+    CHAT_LATENCY,
+    CHAT_REQUESTS,
+    CITATIONS,
+    TOOL_CALLS,
+)
 
 log = logging.getLogger(__name__)
 
@@ -73,6 +81,7 @@ class ChatService:
             effective_date=request.question_date or date.today(),
         )
         trace: dict[str, Any] = {}
+        started = time.perf_counter()
         if self.settings.chat_engine == "agent":
             result = self._agent().run(
                 request.message,
@@ -91,8 +100,15 @@ class ChatService:
                 "standalone_question": result.standalone_question,
                 "tool_calls": [c.model_dump() for c in result.tool_calls],
             }
+            for call in result.tool_calls:
+                TOOL_CALLS.labels(domain.id, call.name, str(call.ok).lower()).inc()
         else:
             answer = self._chain_answer(request, domain)
+        CHAT_LATENCY.labels(domain.id).observe(time.perf_counter() - started)
+        intent = response.intent.value if response.intent else "none"
+        CHAT_REQUESTS.labels(domain.id, answer.status.value, intent).inc()
+        if answer.status == ChatStatus.ANSWERED:
+            CITATIONS.labels(domain.id).observe(len(answer.citations))
         response.status = answer.status
         response.answer = answer.answer
         response.citations = answer.citations
@@ -210,6 +226,31 @@ class ChatService:
                     comment=request.comment,
                 )
             )
+
+    def review_requests(self, status: str = "open") -> list[ReviewRequestView]:
+        with self.sessions() as session:
+            rows = session.scalars(
+                select(models.ReviewRequest)
+                .where(models.ReviewRequest.status == status)
+                .order_by(models.ReviewRequest.created_at)
+            ).all()
+            return [ReviewRequestView.model_validate(r, from_attributes=True) for r in rows]
+
+    def close_review_request(self, request_id: uuid.UUID) -> None:
+        with self.sessions.begin() as session:
+            found = session.get(models.ReviewRequest, request_id)
+            if found is None:
+                raise NotFoundError("review request not found")
+            found.status = "closed"
+
+    def ingestion_runs(self, limit: int = 50) -> list[IngestionRunView]:
+        with self.sessions() as session:
+            rows = session.scalars(
+                select(models.IngestionRun)
+                .order_by(models.IngestionRun.started_at.desc())
+                .limit(limit)
+            ).all()
+            return [IngestionRunView.model_validate(r, from_attributes=True) for r in rows]
 
     def domain_infos(self) -> list[DomainInfo]:
         with self.sessions() as session:

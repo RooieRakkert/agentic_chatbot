@@ -3,38 +3,17 @@
 Run: uv run streamlit run frontend/app.py
 """
 
-import os
 from typing import Any
 
 import httpx
 import streamlit as st
-
-API_URL = os.environ.get("KP_API_URL", "http://localhost:8000")
-# Development identity until Phase 6 brings real sign-in.
-USER_ID = os.environ.get("KP_UI_USER_ID", "dev-user")
+from client import API_URL, api
 
 STATUS_NOTES = {
     "abstained": "No answer from the sources",
     "needs_clarification": "A question back: answer it below",
     "escalated": "Passed on to a person",
 }
-
-
-def headers() -> dict[str, str]:
-    return {"X-User-Id": USER_ID, "X-User-Role": st.session_state.get("role", "user")}
-
-
-def api(method: str, path: str, **kwargs: Any) -> Any:
-    response = httpx.request(method, API_URL + path, headers=headers(), timeout=180, **kwargs)
-    if response.is_error:
-        try:
-            error = response.json()["error"]
-        except (ValueError, KeyError):
-            error = {"code": "http_error", "message": response.text, "request_id": "?"}
-        raise RuntimeError(
-            f"{error['message']} (code {error['code']}, request {error['request_id']})"
-        )
-    return response.json() if response.content else None
 
 
 @st.cache_data(ttl=60)
@@ -145,7 +124,10 @@ def main() -> None:
     domain = by_name[st.sidebar.selectbox("Domain", list(by_name))]
     detail = st.sidebar.radio("Answer length", ["brief", "standard", "detailed"], index=1)
     st.session_state.role = st.sidebar.radio(
-        "Role (development)", ["user", "curator"], help="Curators see the passages used."
+        "Role (development)",
+        ["user", "curator", "admin"],
+        help="Curators see the passages used.",
+        key="role_choice",
     )
     if st.session_state.get("domain_id") != domain["id"]:
         st.session_state.update(domain_id=domain["id"], conversation_id=None, messages=[])

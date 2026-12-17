@@ -32,6 +32,10 @@ jobs:
           uv run ruff format --check .
       - name: Type check
         run: uv run mypy
+      - name: Dependency audit (known vulnerabilities)
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements.txt
+          uvx pip-audit -r requirements.txt --no-deps --disable-pip
       - name: Validate domain packs
         run: uv run kp domains validate
       - name: Tests (incl. rule R1 domain-word guard)
@@ -44,3 +48,16 @@ jobs:
           uv run kp ingest --domain _fixture
           uv run kp embed --domain _fixture
           uv run kp eval --domain _fixture --mode retrieval
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image (tagged with the commit, never overwritten)
+        run: docker build -t knowledge-platform:${{ github.sha }} .
+      - name: Scan the image (fail on fixable critical vulnerabilities)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest
+          image --exit-code 1 --severity CRITICAL --ignore-unfixed --no-progress
+          knowledge-platform:${{ github.sha }}

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from knowledge_platform.contracts import DomainConfig
 from knowledge_platform.db import models
 from knowledge_platform.retrieval.bm25 import Bm25Indexes, query_terms
-from knowledge_platform.retrieval.common import DESCENDANTS_SQL, searchable_chunks, valid_on
+from knowledge_platform.retrieval.common import DESCENDANTS_SQL, answerable, searchable_chunks
 
 
 def cited_references(query: str, domain: DomainConfig) -> list[tuple[str, str]]:
@@ -44,7 +44,7 @@ def section_chunks(
             .join(models.Document, models.Document.id == version.document_id)
             .where(
                 models.Document.domain_id == domain.id,
-                valid_on(on_date),
+                answerable(domain.id, on_date),
                 or_(
                     *(
                         and_(
