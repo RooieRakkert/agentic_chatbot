@@ -67,3 +67,14 @@ First part done: sign-in, roles, limits, security tests, logs and metrics, relea
 production overlay, runbooks. Still open: Langfuse traces and OpenTelemetry (C.2/C.3),
 Prometheus + Grafana containers with dashboards and alerts (C.4/C.5), MinIO (D.1), the
 automated release pipeline (A.3/A.4), the load measurement and remaining failure tests.
+
+## First real release (2026-12-18)
+
+- `scripts/release.py --label 2026-12-18 --kp-on-host --observability`: backup + restore check,
+  deploy, smoke test and the locked test evals ran for real. CAO passed all gates (behavior
+  0.867, judged facts 0.903, citation precision 0.727, unsupported 0.046) and was published.
+- Geneesmiddelenreclame first missed behavior (0.80 < 0.85: two over-cautious abstentions). After
+  the generic "reconsider once" fix (e565d93, measured on dev/validation only) its locked test
+  passed (behavior 0.90, judged facts 1.0, unsupported 0.0) and it was published.
+- Gates reviewed by Bouke (citation precision lowered to 0.70 after the first locked run).
+- Docker Desktop dropped a long `docker compose exec` eval once; `--kp-on-host` avoids it.
