@@ -3,6 +3,7 @@
     uv run python scripts/release.py --label 2026-12-18              # local stack
     uv run python scripts/release.py --label 2026-12-18 --prod --build
     uv run python scripts/release.py --label x --dry-run             # print the steps only
+    uv run python scripts/release.py --label x --kp-on-host --observability   # Docker Desktop
 
 With KP_AUTH_MODE=oidc (production) the smoke test needs a service account's access token in
 KP_SMOKE_TOKEN and --api pointing at the site; locally the dev header identity is used.
@@ -33,13 +34,29 @@ def main() -> None:
     parser.add_argument("--api", default="http://localhost:8000")
     parser.add_argument("--prod", action="store_true", help="Add docker-compose.prod.yml.")
     parser.add_argument("--build", action="store_true", help="Rebuild images before deploying.")
+    parser.add_argument(
+        "--observability", action="store_true", help="Add docker-compose.observability.yml."
+    )
+    parser.add_argument(
+        "--kp-on-host",
+        action="store_true",
+        help="Run evals and promotion with the checked-out code on the host (same database and "
+        "model, via localhost) instead of `docker compose exec`, which Docker Desktop can drop "
+        "on long runs. The checkout must be the deployed commit.",
+    )
     parser.add_argument("--skip-backup", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    files = ["-f", "docker-compose.yml"] + (["-f", "docker-compose.prod.yml"] if args.prod else [])
+    files = ["-f", "docker-compose.yml"]
+    files += ["-f", "docker-compose.prod.yml"] if args.prod else []
+    files += ["-f", "docker-compose.observability.yml"] if args.observability else []
     compose = ["docker", "compose", *files]
-    kp = [*compose, "exec", "-T", "api", "kp"]
+    kp = (
+        ["uv", "run", "--no-sync", "kp"]
+        if args.kp_on_host
+        else [*compose, "exec", "-T", "api", "kp"]
+    )
     domains = served_domains()
 
     steps: list[tuple[str, list[str] | None]] = []

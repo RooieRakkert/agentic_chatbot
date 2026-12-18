@@ -24,3 +24,7 @@ between the CLI and BuildKit). From then on the Windows-side engine proxy stops 
 **Avoid:** build images when you need them, then restart Docker Desktop before long work; keep
 Docker Desktop updated (4.103 was waiting to install on 2026-12-17), since the error is in its
 build-session proxy, not in this project.
+
+**Also seen (2026-12-17):** a long `docker compose exec` (a 10-minute eval) ended with "500
+Internal Server Error ... /exec/<id>/json" and the engine then stopped answering. Release with
+`scripts/release.py --kp-on-host` to avoid long execs.

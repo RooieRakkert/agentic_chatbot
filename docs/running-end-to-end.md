@@ -144,6 +144,9 @@ See ADR-018.
 `uv run python scripts/release.py --label <date>` backs up, deploys, smoke-tests, runs the
 locked test evaluation of every domain against its release gates (`domains/<id>/evals/gates.yaml`)
 and only then publishes a corpus release per domain. `--dry-run` prints the steps.
+On Docker Desktop add `--kp-on-host` (evals run from the checkout via localhost instead of a
+long `docker compose exec`, which Docker Desktop can drop) and `--observability` to keep the
+monitoring add-on attached.
 
 ## When something is off
 
