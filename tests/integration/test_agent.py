@@ -9,7 +9,7 @@ from sqlalchemy import select
 from knowledge_platform.api.app import create_app
 from knowledge_platform.chat import ChatService
 from knowledge_platform.db import models
-from tests.fakes import ScriptedLLM, answered
+from tests.fakes import ScriptedLLM, abstained, answered
 
 USER = {"X-User-Id": "alice"}
 CURATOR = {"X-User-Id": "carol", "X-User-Role": "curator"}
@@ -204,3 +204,28 @@ def test_chain_engine_is_still_available(
     assert body["status"] == "answered"
     assert body["workflow"] == []
     assert llm.understand_calls == []
+
+
+def test_abstaining_despite_relevant_passages_is_reconsidered_once(
+    client: TestClient, llm: ScriptedLLM
+) -> None:
+    replies = iter(
+        [abstained("too vague"), answered("Watering is allowed after 19:00 [E1].", ["E1"])]
+    )
+    llm.reply = lambda system, user: next(replies)
+
+    body = ask(client, "When is watering with the hose allowed?")
+
+    assert body["status"] == "answered"
+    assert body["workflow"][-4:] == ["generate", "validate:abstained", "repair", "validate"]
+    assert "you said you cannot answer" in llm.calls[1][1]
+
+
+def test_a_second_abstention_stands(client: TestClient, llm: ScriptedLLM) -> None:
+    llm.reply = lambda system, user: abstained("not in the passages")
+
+    body = ask(client, "When is watering with the hose allowed?")
+
+    assert body["status"] == "abstained"
+    assert body["workflow"][-3:] == ["validate:abstained", "repair", "validate"]
+    assert len(llm.calls) == 2

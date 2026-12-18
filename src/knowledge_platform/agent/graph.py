@@ -78,6 +78,12 @@ STRUCTURED_HINT = (
     "that result as it is, with its inputs, formula, assumptions and validity date, and cite "
     "E1 and the source passages. Do not recompute or round it.)"
 )
+RECONSIDER_PROBLEM = (
+    "you said you cannot answer, but the passages are about this subject. State what they say "
+    "about the question, including the conditions or limits the outcome depends on; if it "
+    "really depends on a fact the user did not give, ask one clarifying question instead. "
+    "Abstain only if no passage is about the question"
+)
 REPAIR_HINT = (
     "\n\n(Your previous answer was rejected: {problem}. Answer again, using only what the "
     "evidence says, and cite every statement.)"
@@ -424,9 +430,16 @@ def generate(state: AgentState, runtime: Context) -> dict[str, Any]:
 
 def validate(state: AgentState, runtime: Context) -> dict[str, Any]:
     """Every number must come from the evidence or the question; a comparison must cite each
-    compared section. One repair attempt, then abstain."""
+    compared section. One repair attempt, then abstain. A model that abstains although the
+    search found relevant passages is asked once to reconsider (small models over-abstain)."""
     answer = state.answer
     assert answer is not None
+    if answer.status == ChatStatus.ABSTAINED and state.evidence and not state.repaired:
+        return {
+            "repaired": True,
+            "problem": RECONSIDER_PROBLEM,
+            "workflow": ["validate:abstained"],
+        }
     if answer.status != ChatStatus.ANSWERED:
         return {"problem": "", "workflow": ["validate"]}
     problems = []
@@ -444,6 +457,7 @@ def validate(state: AgentState, runtime: Context) -> dict[str, Any]:
         return {"repaired": True, "problem": problem, "workflow": ["validate:failed"]}
     return {
         "answer": abstain(runtime.context.domain, "the answer could not be verified"),
+        "problem": "",
         "workflow": ["validate:failed"],
     }
 
@@ -457,8 +471,11 @@ def after_check(state: AgentState) -> str:
 
 
 def after_validate(state: AgentState) -> str:
-    answered = state.answer is not None and state.answer.status == ChatStatus.ANSWERED
-    return "generate" if state.problem and answered else END
+    retry = state.answer is not None and state.answer.status in (
+        ChatStatus.ANSWERED,
+        ChatStatus.ABSTAINED,
+    )
+    return "generate" if state.problem and retry else END
 
 
 @cache
