@@ -36,6 +36,7 @@
 
 - [x] P7.I.1 Agent routes structured/numeric intents to calculators or Text2SQL — intent `calculation` → `structured` node (calculate / ask / query / none, falls back to search)
 - [x] P7.I.2 Eval cases for tables, calculations and Text2SQL (incl. write/DDL attempts) — CAO: 5 dev, 2 validation, 3 adversarial cases (incl. DROP TABLE, update attempt, other tables)
+- [ ] P7.I.3 Wrong answer: "Wat verdien ik bij ip-nr 50 en 32 uur per week?" can skip the calculator and quote an outdated salary table (seen in the chat on 2026-12-23). The similar dev case cao-calc-001 is worded differently: add this wording as a dev case
 
 ---
 

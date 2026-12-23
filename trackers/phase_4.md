@@ -46,6 +46,8 @@
 - [x] P4.I.3 Latency per stage recorded alongside quality — retrieval and answer latency p50/p95 in every report; per-stage timings in debug logs
 - [x] P4.I.4 Choose default config; write ADR-003 (chunking) and ADR-004 (hybrid + RRF) with the numbers — ADR-003 and ADR-004 written; default: hybrid + vocabulary + parent context, no reranker
 - [x] ~~P4.I.5 HNSW index only if measurements show a need; compare recall before/after~~ not needed: the exact vector scan over ~1,000 chunks is part of a 120 ms retrieval
+- [ ] P4.I.6 Wrong answer: "25-jarig dienstjubileum" misses the gratification in article 7.1.11 (seen in the chat on 2026-12-23, cause not yet known). The locked test split has this question (cao-063): add a differently worded dev case and tune on that
+- [ ] P4.I.7 Incomplete answer: the sick-child question leaves out short-term care leave (kortdurend zorgverlof) (seen in the chat on 2026-12-23, cause not yet known)
 
 ---
 

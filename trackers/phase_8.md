@@ -24,12 +24,15 @@
 - [x] P8.B.3 If a new parser type is needed (e.g. XML/HTML), add it as a generic plugin in a separate PR — no new parser; the PDF parser gained a generic margin-note layout, committed separately (ADR-017)
 - [x] P8.B.4 Ingest, embed, small eval dataset (20+ cases), eval report — 49 cases; dev agent run 2026-12-17: behaviour 0.90, judged facts 0.87, unsupported claims 0.06
 - [x] P8.B.5 Chat with it in the UI via the domain selector — both domains listed by the API and answering side by side; load test 16/16
+- [ ] P8.B.6 **(Bouke)** Expert review of the Geneesmiddelenreclame gold set (49 cases, drafted by Claude); record reviewer + rationale, as in P3.A.3
+- [x] P8.B.7 Hide test-only packs (`_fixture`) from the API and chat: `test_only: true` (07f83da)
 
 ## Workstream C — Documentation & retro  *(owns: `docs/`)*
 
-- [x] P8.C.1 Finalise `docs/adding-a-domain.md` from what actually happened
+- [ ] P8.C.1 Finalise `docs/adding-a-domain.md` from what actually happened — the second domain's ingestion options are in; open: calculators and structured data, release gates, publishing a release, and the "First draft" note and empty "Later steps" section
 - [x] P8.C.2 List every core change the second domain needed and why → [ADR-017](../docs/adr/017-second-domain.md)
 - [ ] P8.C.3 Update README "known limitations"
+- [x] P8.C.4 README demo GIF of the working chat (5578b4d)
 
 ---
 

@@ -14,6 +14,7 @@
 - [x] P6.A.2 Docker image build + container scan; immutable tags — image built per commit (sha tag) and scanned with Trivy (fixable criticals fail)
 - [x] P6.A.3 Release pipeline: migrate → deploy → smoke tests → locked eval → promote — `scripts/release.py` (backup → deploy → smoke test → locked eval + gates per domain → corpus release publish); stops at the first failing step
 - [x] P6.A.4 Release gates from blueprint §13.6 wired to eval reports — `domains/<id>/evals/gates.yaml` (draft thresholds from the baseline, reviewer to confirm), `kp eval --gate`, `kp eval-gate`
+- [x] P6.A.5 Fix the CI image scan: uv cache kept out of the image, secret scan skips third-party packages (PR #1)
 
 ## Workstream B — Identity & security  *(owns: `api/auth/`, `security/`)*
 
@@ -46,7 +47,7 @@
 - [x] P6.E.1 Load test: concurrent chat; bounded concurrency with controlled 429/503 — 2026-12-17: 8 users × 2 questions, 16/16 OK, p95 37 s on one GPU; overload covered by `test_overload_is_a_controlled_503`
 - [x] P6.E.2 Failure tests: LLM timeout, embedding slowdown, Redis/DB outage, worker crash, API restart mid-conversation — LLM outage, overload, DB outage (503 `database_unavailable`), restart mid-conversation (`tests/integration/test_failures.py`); no Redis or worker in this design
 - [x] P6.E.3 Runbooks: deploy, rollback, corpus refresh, incident investigation from a trace — `docs/runbooks/`
-- [x] P6.E.4 Admin UI page: ingestion runs, corpus releases, eval comparisons, review queue (Streamlit, admin role only) — `frontend/pages/admin.py`: hand-off queue, ingestion runs
+- [ ] P6.E.4 Admin UI page: ingestion runs, corpus releases, eval comparisons, review queue (Streamlit, admin role only) — `frontend/pages/admin.py` has the hand-off queue and ingestion runs; open: corpus releases and eval comparisons (now only a caption pointing to `kp release list` and the report files)
 
 ---
 
@@ -63,10 +64,8 @@
 
 ## Notes (2026-12-17)
 
-First part done: sign-in, roles, limits, security tests, logs and metrics, releases, backups,
-production overlay, runbooks. Still open: Langfuse traces and OpenTelemetry (C.2/C.3),
-Prometheus + Grafana containers with dashboards and alerts (C.4/C.5), MinIO (D.1), the
-automated release pipeline (A.3/A.4), the load measurement and remaining failure tests.
+Built in two parts (8f16556, 4bb00d1). Still open: the rest of the admin page (E.4), MinIO (D.1)
+and a background worker (D.2), the last two deferred until needed.
 
 ## First real release (2026-12-18)
 

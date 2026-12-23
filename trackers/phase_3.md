@@ -42,6 +42,7 @@
 - [x] P3.D.3 Machine-readable JSON + human-readable Markdown report with failing cases and their evidence
 - [x] P3.D.4 Compare two runs side by side
 - [x] P3.D.5 CI: run `_fixture` eval on every PR; CAO dev-split eval on demand. "On demand" means locally with `kp eval`: a CAO run needs the 146-page PDF, the 1 GB embedding model and, for answers, the GPU LLM, so it is not a CI job
+- [x] P3.D.6 Faster evals: no localhost delay, progress per case, `--resume` for interrupted runs (06ab087)
 
 ## Integration step
 

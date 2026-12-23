@@ -49,7 +49,7 @@
 
 ## Workstream E — Gold-data groundwork (human + agent)  *(owns: `domains/cao_ziekenhuizen/evals/`)*
 
-- [x] P1.E.1 Draft 30 seed questions across the blueprint §13.2 categories — *[`seed.jsonl`](../domains/cao_ziekenhuizen/evals/seed.jsonl), not yet expert-reviewed*
+- [x] P1.E.1 Draft 30 seed questions across the blueprint §13.2 categories — *since split into the [gold dataset](../domains/cao_ziekenhuizen/evals/README.md) (P3.A.4); expert review is P3.A.3*
 - [x] P1.E.2 Attach expected section IDs once P1.D.2 has run on the real CAO — *as readable refs (`article:8.3`), see the evals README*
 
 ## Integration step

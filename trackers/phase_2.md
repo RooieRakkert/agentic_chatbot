@@ -100,6 +100,6 @@
   version by question date, conversation + feedback, LLM outage, error codes). The same
   checks ran against the real CAO data through the API (scripted LLM): 6.14 cited from the
   database with page 48, UMC abstains with the Dutch abstention message, `E99` rejected.
-  Still to do with a key: the same three questions with the real model.
+  Since then also run with the real local model (see the LLM note above).
 - Citations carry `version_label` because one document has several versions; the
   document title is stored once per document.
