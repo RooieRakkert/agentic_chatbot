@@ -33,9 +33,11 @@ jobs:
       - name: Type check
         run: uv run mypy
       - name: Dependency audit (known vulnerabilities)
+        # CVE-2026-137940 (pillow ImageMath crash): no fixed release yet, and we never use ImageMath.
+        # Remove the ignore once a fixed pillow is out: uv lock --upgrade-package pillow
         run: |
           uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements.txt
-          uvx pip-audit -r requirements.txt --no-deps --disable-pip
+          uvx pip-audit -r requirements.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940
       - name: Validate domain packs
         run: uv run kp domains validate
       - name: Tests (incl. rule R1 domain-word guard)
