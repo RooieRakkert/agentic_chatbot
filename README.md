@@ -4,6 +4,8 @@ An evidence-grounded, agentic knowledge assistant: you ask a question in a chat 
 retrieves the exact source passages, and answers with verifiable citations (or asks a
 clarifying question, or abstains).
 
+![Chat UI answering a question about leave for a sick child, with citations to the CAO articles](docs/images/chat-ui.png)
+
 The core is **domain-agnostic**. Each knowledge domain is a folder in [`domains/`](domains/).
 The first domain is the Dutch hospital collective labour agreement
 ([`domains/cao_ziekenhuizen/`](domains/cao_ziekenhuizen/)); adding another domain is
